@@ -4,8 +4,10 @@ SPDX-FileCopyrightText: 2025 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
+import { useState } from "react";
 import {
   Button,
+  ConfirmationModal,
   FormComponentWrapper,
   countSubformFields,
   createInitialDataSnapshot,
@@ -67,6 +69,9 @@ export function SubformField(props: PSubformField) {
     field.maxItems === undefined || items.length < field.maxItems;
   const canRemoveItems = items.length > minimumItems;
   const itemLabel = field.itemLabel ?? field.label ?? "Item";
+  const [pendingRemovalIndex, setPendingRemovalIndex] = useState<number | null>(
+    null,
+  );
 
   const presentation = field.editor?.presentation ?? "inline";
   const useDrawer =
@@ -105,12 +110,11 @@ export function SubformField(props: PSubformField) {
 
   const removeButton = (index: number) => (
     <Button
-      type="error"
+      type="subtle"
       outline
       icon="trash"
-      text={`Remove ${itemLabel}`}
       disabled={!canRemoveItems}
-      onClick={() => removeItem(index)}
+      onClick={() => setPendingRemovalIndex(index)}
     />
   );
 
@@ -130,7 +134,10 @@ export function SubformField(props: PSubformField) {
   const renderDrawerCards = () => (
     <div className="tol-form-subform-fields tol-form-subform-list tol-form-subform-cards">
       {items.map((item, index) => (
-        <div className="tol-form-subform-item" key={index}>
+        <div
+          className="tol-form-subform-item tol-form-subform-item--summary"
+          key={index}
+        >
           <div className="tol-form-subform-card-title">
             {getItemSummary(item, index)}
           </div>
@@ -138,7 +145,6 @@ export function SubformField(props: PSubformField) {
           {!readOnly && (
             <div className="tol-form-subform-item-actions">
               <Button
-                type="warning"
                 icon="edit"
                 text={`Edit ${itemLabel}`}
                 onClick={() => controls.openDrawer(field, path, index)}
@@ -168,7 +174,12 @@ export function SubformField(props: PSubformField) {
           !controls.isItemExpanded(itemPath);
 
         return (
-          <div className="tol-form-subform-item" key={index}>
+          <div
+            className={`tol-form-subform-item${
+              showSummaryCard ? " tol-form-subform-item--summary" : ""
+            }`}
+            key={index}
+          >
             {showSummaryCard ? (
               <div className="tol-form-subform-card-title">
                 {getItemSummary(item, index)}
@@ -182,7 +193,6 @@ export function SubformField(props: PSubformField) {
                 {field.summary &&
                   (showSummaryCard ? (
                     <Button
-                      type="warning"
                       icon="edit"
                       text={`Edit ${itemLabel}`}
                       onClick={() => controls.setItemExpanded(itemPath, true)}
@@ -219,7 +229,6 @@ export function SubformField(props: PSubformField) {
     useDrawer && !readOnly ? (
       <div className="tol-form-subform-single-drawer">
         <Button
-          type="warning"
           icon="edit"
           text={`Edit ${itemLabel}`}
           onClick={() => controls.openDrawer(field, path)}
@@ -230,18 +239,34 @@ export function SubformField(props: PSubformField) {
     );
 
   return (
-    <FormComponentWrapper
-      {...field}
-      id={controlId}
-      readOnly={readOnly}
-      value={field.multiple ? items : isRecord(value) ? value : {}}
-      errorText={errorText}
-    >
-      {!field.multiple
-        ? renderSingle()
-        : useDrawer
-          ? renderDrawerCards()
-          : renderInlineList()}
-    </FormComponentWrapper>
+    <>
+      <FormComponentWrapper
+        {...field}
+        id={controlId}
+        readOnly={readOnly}
+        value={field.multiple ? items : isRecord(value) ? value : {}}
+        errorText={errorText}
+      >
+        {!field.multiple
+          ? renderSingle()
+          : useDrawer
+            ? renderDrawerCards()
+            : renderInlineList()}
+      </FormComponentWrapper>
+      <ConfirmationModal
+        open={pendingRemovalIndex !== null}
+        setOpen={(open) => {
+          if (!open) {
+            setPendingRemovalIndex(null);
+          }
+        }}
+        itemType={itemLabel}
+        onConfirmClick={() => {
+          if (pendingRemovalIndex !== null) {
+            removeItem(pendingRemovalIndex);
+          }
+        }}
+      />
+    </>
   );
 }

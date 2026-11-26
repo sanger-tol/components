@@ -14,7 +14,11 @@ export interface IFormScrollNavConfig {
   title?: string;
   /** Whether the side navigation starts expanded. Defaults to `false`. */
   defaultOpen?: boolean;
-  /** Show field statuses and section summaries in the side navigation. Defaults to `true`. Also shows progress for required editable fields. */
+  /**
+   * Show field statuses and section summaries in the side navigation. Defaults
+   * to `true`. Also shows progress for required editable fields. Optional
+   * sections are shown as complete when they meet the completion criteria.
+   */
   showStatus?: boolean;
   /** Whether this form currently owns the URL query params, e.g. when it is the visible tab. Defaults to `true`. */
   active?: boolean;

@@ -137,10 +137,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: var(--tol-spacing-xs);
   padding-bottom: 0 !important;
 
-  // Controls fill the row beside the label; toggles keep their natural size on the left
   > :not(.rs-form-control-label, .rs-toggle) {
     flex: 1;
     min-width: 0;
@@ -150,10 +148,6 @@
   > :not(.rs-form-control-label) > .rs-picker {
     width: 100%;
   }
-
-  // button:not(.rs-btn-close) {
-  //   margin-top: 20px;
-  // }
 
   label {
     margin-bottom: 0 !important;
@@ -165,24 +159,15 @@
     }
   }
 
-  // Line the parent label up with the first nested label, which is centred on its input
-  &:has(> .tol-form-subform-fields) {
-    --tol-form-subform-input-height: 45px;
+  &:has(> .tol-form-subform-fields:not(.tol-form-subform-list)) {
+    align-items: baseline;
+  }
 
+  &:has(> .tol-form-subform-list > .tol-form-subform-item) {
     align-items: flex-start;
-
-    > label {
-      padding-top: calc((var(--tol-form-subform-input-height) - 1lh) / 2);
-    }
-
-    // Repeatable entries are boxed, so line the label up with the top of the box
-    &:has(> .tol-form-subform-list > .tol-form-subform-item) > label {
-      padding-top: 0;
-    }
   }
 }
 
-// Nested subform fields fill the remaining row width beside the parent label
 .tol-form-subform-fields {
   flex: 1;
   min-width: 0;
@@ -198,7 +183,7 @@
 }
 
 .tol-form-subform-item {
-  padding: var(--tol-spacing-sm);
+  padding: var(--tol-spacing-md);
   border: 1px solid var(--tol-grey-translucent);
   border-radius: var(--tol-border-radius);
 
@@ -218,6 +203,29 @@
   font-weight: 600;
 }
 
+// Collapsed items show the summary beside its actions, stacking on narrow screens
+.tol-form-subform-item--summary {
+  display: flex;
+  align-items: center;
+  gap: var(--tol-spacing-sm);
+
+  .tol-form-subform-card-title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tol-form-subform-item-actions {
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .tol-form-subform-single-drawer {
   display: flex;
   justify-content: flex-start;
@@ -228,7 +236,7 @@
   justify-content: flex-start;
 
   .tol-form-subform-item + & {
-    margin-top: var(--tol-spacing-sm);
+    margin-top: calc(var(--tol-spacing-sm) + var(--tol-spacing-xs));
   }
 }
 
@@ -254,6 +262,19 @@
     .tol-form-label-required-text {
       font-size: 12px;
       color: var(--tol-text-subtle);
+    }
+
+    &.inline {
+      --tol-form-label-required-line-height: 17px;
+
+      min-height: calc(1lh + var(--tol-form-label-required-line-height));
+      overflow-x: clip;
+      overflow-y: visible;
+
+      .tol-form-label-required-text {
+        line-height: var(--tol-form-label-required-line-height);
+        margin-bottom: calc(-1 * var(--tol-form-label-required-line-height));
+      }
     }
   }
 
@@ -383,6 +404,7 @@
 
 .tol-multiple-form-input-row {
   display: flex;
+  gap: var(--tol-spacing-sm);
   align-items: center;
   width: 100%;
 

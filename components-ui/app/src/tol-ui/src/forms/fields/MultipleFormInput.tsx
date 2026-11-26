@@ -104,6 +104,7 @@ export function MultipleFormInput(props: PMultipleFormInput) {
               <div style={{ alignSelf: "center" }} className="">
                 <Button
                   icon="trash"
+                  type="subtle"
                   onClick={() => {
                     const remove = () => handleDeleteInput(input, true);
                     if (onMinus) {

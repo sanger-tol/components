@@ -182,7 +182,8 @@ export function getNavGroups(
 }
 
 /**
- * Summarises the visible statuses in a section without treating filled fields as validated.
+ * Summarises visible field statuses without treating filled fields as validated.
+ * Optional sections are marked optional only when no higher-priority status applies.
  *
  * @param statuses - The statuses of the fields in the section.
  * @param section - The form section.
@@ -208,7 +209,6 @@ export function getNavGroupStatus(
 
   if (remaining) return { kind: "remaining", count: remaining };
   if (errors) return { kind: "error", count: errors };
-  if (section?.optional) return { kind: "optional" };
   const nonAutomatic = statuses.filter((status) => status !== "auto");
   if (
     hasRequiredFields ||
@@ -224,7 +224,7 @@ export function getNavGroupStatus(
       ? { kind: "complete", recommendedRemaining }
       : { kind: "complete" };
   }
-  return undefined;
+  return section?.optional ? { kind: "optional" } : undefined;
 }
 
 /**
