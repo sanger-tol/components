@@ -38,7 +38,6 @@ const root = createRoot(document.getElementById('root')!);
 root.render(
   <SmartApp
     id="components"
-    configurableBoards
     brand="Components"
     pageElements={pageElements}
     configDataSource={LOCAL_DS}
