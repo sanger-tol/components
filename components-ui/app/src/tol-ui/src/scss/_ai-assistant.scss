@@ -1,0 +1,69 @@
+/* SPDX-FileCopyrightText: 2026 Genome Research Ltd.
+ * SPDX-License-Identifier: MIT */
+
+#tol-smart-app-background { --tol-ai-width: clamp(20rem, 30vw, 29rem); }
+
+.tol-ai-launcher {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: max(1rem, env(safe-area-inset-left));
+  z-index: 1031;
+
+  .rs-btn {
+    background-color: var(--tol-royal) !important;
+    color: white !important;
+    &:hover, &:active { background-color: var(--tol-royal-dark) !important; }
+  }
+}
+
+.tol-ai-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 1032;
+  margin: 0;
+  width: var(--tol-ai-width);
+  max-width: 100%;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  box-shadow: -4px 0 24px #0002;
+  &[open] { display: flex; flex-direction: column; }
+  &::backdrop { background: #0006; }
+  header, .tol-ai-composer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1rem;
+  }
+  header { border-bottom: 1px solid var(--tol-grey); }
+}
+
+.tol-ai-thread { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.tol-ai-history { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 1rem; }
+.tol-ai-message {
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  .rs-panel-body { padding: .75rem 1rem; }
+  strong { display: block; font-size: .85rem; }
+}
+.tol-ai-composer {
+  border-top: 1px solid var(--tol-grey);
+  textarea { flex: 1; min-width: 0; max-height: 8rem; }
+}
+
+@media (min-width: 768px) {
+  #tol-smart-app-background:has(.tol-ai-panel[open]) {
+    margin-right: var(--tol-ai-width);
+    .tol-navbar { right: var(--tol-ai-width); }
+  }
+}
+@media (max-width: 767px) {
+  .tol-ai-panel { width: min(100%, 28rem); padding-bottom: env(safe-area-inset-bottom); }
+  #tol-smart-app-background:has(.tol-navbar-mobile) .tol-ai-launcher { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  body:has(.tol-ai-panel[open]) { overflow: hidden; }
+}

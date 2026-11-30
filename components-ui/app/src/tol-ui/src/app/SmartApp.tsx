@@ -13,6 +13,8 @@ import {
 } from "react-router-dom";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import Navigation from "./Navigation";
+import { AiAssistant } from "../ai-assistant/AiAssistant";
+import type { ChatModelAdapter } from "@assistant-ui/react";
 import {
   Callback,
   PageNotFound,
@@ -53,6 +55,8 @@ import {
 } from "..";
 
 export interface PSmartApp {
+  /** Optional chat backend; defaults to an offline preview. */
+  assistantAdapter?: ChatModelAdapter;
   /**
    * The web_app id to fetch the nav configs.
    * This includes navigation and profile navigation configs.
@@ -323,6 +327,7 @@ export function SmartApp(props: PSmartApp) {
                 </div>
               </div>
               <Footer {...footer} />
+              <AiAssistant adapter={props.assistantAdapter} />
             </Router>
           </GlobalLoadingProvider>
         </AuthProvider>
