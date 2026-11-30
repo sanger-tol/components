@@ -155,6 +155,8 @@ export function SmartApp(props: PSmartApp) {
     useState<TNavConfig>();
 
   const [queryClient] = useState(() => new QueryClient());
+  const [assistantLauncherHost, setAssistantLauncherHost] = useState<HTMLDivElement | null>(null);
+  const assistantSessionKey = `tol-naut:${JSON.stringify([id, user?.id ?? null])}`;
 
   // Combines the system defaults and incoming config
   const defaultNavigation = mergeNavConfigs(
@@ -300,7 +302,7 @@ export function SmartApp(props: PSmartApp) {
             }}
           >
             <Router>
-              <Navigation {...navProps} />
+              <Navigation {...navProps} assistantLauncherRef={setAssistantLauncherHost} />
               <div className="tol-smart-app">
                 <div className="tol-smart-app-content">
                   {/* Switch also needs loading screen to ensure smooth transition */}
@@ -327,7 +329,7 @@ export function SmartApp(props: PSmartApp) {
                 </div>
               </div>
               <Footer {...footer} />
-              <AiAssistant adapter={props.assistantAdapter} />
+              <AiAssistant key={assistantSessionKey} sessionKey={assistantSessionKey} adapter={props.assistantAdapter} launcherHost={assistantLauncherHost} />
             </Router>
           </GlobalLoadingProvider>
         </AuthProvider>

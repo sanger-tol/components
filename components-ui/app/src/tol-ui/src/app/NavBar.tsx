@@ -6,6 +6,7 @@ SPDX-License-Identifier: MIT
 
 import { Container, Navbar, Nav } from "react-bootstrap";
 import { useState } from "react";
+import type { RefCallback } from "react";
 import {
   getReturnUrlFromLocalStorage,
   tokenHasExpired,
@@ -22,6 +23,8 @@ import {
 } from "..";
 
 export interface PNavBar {
+  /** Receives the launcher slot outside the collapsible navigation. */
+  assistantLauncherRef?: RefCallback<HTMLDivElement>;
   /**
    * The brand to display in the navigation bar. Hidden when running in mobile mode.
    */
@@ -148,6 +151,9 @@ export function NavBar(props: PNavBar) {
               </div>
             )}
           </Navbar.Collapse>
+          {props.assistantLauncherRef && (
+            <div className="tol-navbar-assistant" ref={props.assistantLauncherRef} />
+          )}
         </Container>
       </Navbar>
     </div>
