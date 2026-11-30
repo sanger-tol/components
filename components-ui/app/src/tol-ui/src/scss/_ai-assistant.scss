@@ -1,34 +1,34 @@
 /* SPDX-FileCopyrightText: 2026 Genome Research Ltd.
  * SPDX-License-Identifier: MIT */
 
-#tol-smart-app-background { --tol-ai-width: clamp(20rem, 30vw, 29rem); }
+#tol-smart-app-background {
+  --tol-ai-width: clamp(20rem, 30vw, 29rem);
+  --tol-ai-gap: .5rem;
+}
 
-.tol-ai-launcher {
-  position: fixed;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  left: max(1rem, env(safe-area-inset-left));
-  z-index: 1031;
+#root:has(.tol-ai-panel[open]) {
+  background-color: var(--tol-primary-translucent);
+}
 
-  .rs-btn {
-    background-color: var(--tol-royal) !important;
-    color: white !important;
-    &:hover, &:active { background-color: var(--tol-royal-dark) !important; }
-  }
+:where(#tol-smart-app-background:has(.tol-ai-panel[open])) {
+  background-color: var(--bs-body-bg);
 }
 
 .tol-ai-panel {
+  background-color: var(--bs-body-bg);
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: var(--tol-ai-gap) var(--tol-ai-gap) var(--tol-ai-gap) auto;
   z-index: 1032;
   margin: 0;
   width: var(--tol-ai-width);
-  max-width: 100%;
-  height: 100%;
+  max-width: calc(100% - 2 * var(--tol-ai-gap));
+  height: calc(100% - 2 * var(--tol-ai-gap));
   max-height: none;
-  border: 0;
+  border: 1px solid var(--tol-grey);
+  border-radius: var(--tol-border-radius-lg);
+  overflow: hidden;
   padding: 0;
   color: var(--bs-body-color);
-  background: var(--bs-body-bg);
   box-shadow: -4px 0 24px #0002;
   &[open] { display: flex; flex-direction: column; }
   &::backdrop { background: #0006; }
@@ -43,13 +43,26 @@
 }
 
 .tol-ai-thread { display: flex; flex: 1; min-height: 0; flex-direction: column; }
-.tol-ai-history { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 1rem; }
+.tol-ai-history {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  background-color: var(--tol-bg-dark);
+}
 .tol-ai-message {
-  margin-bottom: 1rem;
+  @extend .tol-widget;
+
+  width: fit-content;
+  min-width: min(8rem, 85%);
+  max-width: 85%;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  .rs-panel-body { padding: .75rem 1rem; }
   strong { display: block; font-size: .85rem; }
+}
+.tol-ai-history .tol-ai-message {
+  margin: 0 auto 1.5rem 0;
+  &.tol-ai-message-user { margin-inline: auto 0; }
 }
 .tol-ai-composer {
   border-top: 1px solid var(--tol-grey);
@@ -58,12 +71,19 @@
 
 @media (min-width: 768px) {
   #tol-smart-app-background:has(.tol-ai-panel[open]) {
-    margin-right: var(--tol-ai-width);
-    .tol-navbar { right: var(--tol-ai-width); }
+    --tol-ai-app-offset: calc(var(--tol-ai-width) + 2 * var(--tol-ai-gap));
+    border: 1px solid var(--tol-grey);
+    border-radius: var(--tol-border-radius-lg);
+    position: fixed;
+    inset: var(--tol-ai-gap) var(--tol-ai-app-offset) var(--tol-ai-gap) var(--tol-ai-gap);
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    .tol-navbar { left: var(--tol-ai-gap); right: var(--tol-ai-app-offset); }
+    .tol-navbar:not(.tol-navbar-mobile) { top: var(--tol-ai-gap); }
   }
 }
 @media (max-width: 767px) {
   .tol-ai-panel { width: min(100%, 28rem); padding-bottom: env(safe-area-inset-bottom); }
-  #tol-smart-app-background:has(.tol-navbar-mobile) .tol-ai-launcher { bottom: calc(5rem + env(safe-area-inset-bottom)); }
   body:has(.tol-ai-panel[open]) { overflow: hidden; }
 }

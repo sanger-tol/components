@@ -79,17 +79,21 @@ export function setupBoardScrollEffects(): () => void {
   const navbar = document.getElementById("tol-navbar");
   if (!navbar) return () => {};
 
+  const app = document.getElementById("tol-smart-app-background");
   const updateScrollStyles = () => {
     // Gradually darken the navbar as the page scrolls down.
-    navbar.style.setProperty("--tol-navbar-scroll", String(Math.min(window.scrollY / 100, 1)));
+    const scrollTop = (app?.scrollTop ?? 0) + window.scrollY;
+    navbar.style.setProperty("--tol-navbar-scroll", String(Math.min(scrollTop / 100, 1)));
   };
 
   updateScrollStyles();
   window.addEventListener("scroll", updateScrollStyles, { passive: true });
+  app?.addEventListener("scroll", updateScrollStyles, { passive: true });
 
   // Remove the listener when the page changes or the component unmounts.
   return () => {
     window.removeEventListener("scroll", updateScrollStyles);
+    app?.removeEventListener("scroll", updateScrollStyles);
   };
 }
 

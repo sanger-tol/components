@@ -5,57 +5,78 @@ SPDX-License-Identifier: MIT
 */
 
 import {
-  AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive,
-  ThreadPrimitive, useLocalRuntime, type ChatModelAdapter,
+  AssistantRuntimeProvider,
+  ComposerPrimitive,
+  ThreadPrimitive,
+  useLocalRuntime,
 } from "@assistant-ui/react";
-import { Input, Panel } from "rsuite";
-import { Button } from "../buttons/Button";
+import type { ChatModelAdapter } from "@assistant-ui/react";
+import { useEffect, useState } from "react";
+import { AI_ASSISTANT_PREVIEW_ADAPTER, Button } from "..";
+import { ChatMessage } from "./ChatMessage";
+import { readChatSession, writeSessionItem } from "./session";
 
-// Device-local preview only; a connected app can supply its own model adapter.
-const previewAdapter: ChatModelAdapter = {
-  async run({ messages }) {
-    const question = messages[messages.length - 1]?.content
-      .map(part => part.type === "text" ? part.text : "").join(" ") ?? "";
-    const text = /\b(history|save|saved|private|privacy)\b/i.test(question)
-      ? "This preview keeps messages in this tab only. Close and reopen the drawer to continue; reload the page to clear the conversation."
-      : /\b(drawer|close|open|chat|use)\b/i.test(question)
-        ? "Use the AI button to open the chat. On desktop you can keep working beside it. Use the close button to return to the full page."
-        : "I’m a local preview, not a connected AI model yet. I can explain how to use this drawer or what happens to your chat history, but I can’t query portal data.";
-    return { content: [{ type: "text", text }] };
-  },
-};
-
-function ChatMessage({ sender }: { sender: string }) {
-  return <MessagePrimitive.Root className="tol-ai-message">
-    <Panel bordered>
-      <strong>{sender}</strong>
-      <MessagePrimitive.Parts />
-    </Panel>
-  </MessagePrimitive.Root>;
+export interface PAssistantThread {
+  /** Tab storage key scoped to this app and user. */
+  sessionKey: string;
+  /** Chat backend to use instead of the local preview. */
+  adapter?: ChatModelAdapter;
 }
 
-const messages = {
-  UserMessage: () => <ChatMessage sender="You" />,
-  AssistantMessage: () => <ChatMessage sender="Assistant" />,
-};
+/**
+ * @returns The conversation history and message composer.
+ */
+export function AssistantThread(props: PAssistantThread) {
+  const { adapter, sessionKey } = props;
+  const [saved] = useState(() => readChatSession(sessionKey));
+  const welcomeText = adapter
+    ? "Hey, I’m Naut, your AI assistant. What would you like to know?"
+    : "Hey, I’m Naut, your AI assistant. I’m in offline preview mode, so I can’t look up live data. Try asking me “Is my chat history saved?”";
+  const runtime = useLocalRuntime(adapter ?? AI_ASSISTANT_PREVIEW_ADAPTER, {
+    initialMessages: saved?.messages.length ? saved.messages : [{ role: "assistant", content: welcomeText }],
+  });
 
-export default function AssistantThread({ adapter }: { adapter?: ChatModelAdapter }) {
-  const runtime = useLocalRuntime(adapter ?? previewAdapter);
-  return <AssistantRuntimeProvider runtime={runtime}>
-    <ThreadPrimitive.Root className="tol-ai-thread">
-      <ThreadPrimitive.Viewport className="tol-ai-history" role="log" aria-label="Chat messages">
-        <ThreadPrimitive.Empty>
-          <h2>How can I help?</h2>
-          <p>{adapter ? "Ask a question to get started." : "Local preview · Try asking “Is my chat history saved?”"}</p>
-        </ThreadPrimitive.Empty>
-        <ThreadPrimitive.Messages components={messages} />
-      </ThreadPrimitive.Viewport>
-      <ComposerPrimitive.Root className="tol-ai-composer">
-        <Input as={ComposerPrimitive.Input} aria-label="Message to the assistant" placeholder="Ask a question…" />
-        <ComposerPrimitive.Send asChild>
-          <Button type="primary" text="Send" icon="paper-plane" />
-        </ComposerPrimitive.Send>
-      </ComposerPrimitive.Root>
-    </ThreadPrimitive.Root>
-  </AssistantRuntimeProvider>;
+  useEffect(() => {
+    const { thread } = runtime;
+    if (saved?.draft) thread.composer.setText(saved.draft);
+
+    // Client-side routes keep the runtime mounted. Snapshot text before a full navigation.
+    const save = () => {
+      const messages = thread.getState().messages.flatMap(({ role, content }) => {
+        if (role !== "user" && role !== "assistant") return [];
+        const text = content.flatMap(part => part.type === "text" ? [part.text] : []).join("\n");
+        return text ? [{ role, content: text }] : [];
+      });
+      writeSessionItem(sessionKey, JSON.stringify({ messages, draft: thread.composer.getState().text }));
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [runtime, saved, sessionKey]);
+
+  return (
+    <AssistantRuntimeProvider runtime={runtime}>
+      <ThreadPrimitive.Root className="tol-ai-thread">
+        <ThreadPrimitive.Viewport className="tol-ai-history" role="log" aria-label="Chat messages">
+          <ThreadPrimitive.Messages components={{ UserMessage: ChatMessage, AssistantMessage: ChatMessage }} />
+        </ThreadPrimitive.Viewport>
+        <ComposerPrimitive.Root className="tol-ai-composer">
+          <ComposerPrimitive.Input
+            className="rs-input"
+            aria-label="Message to Naut"
+            placeholder="Ask a question…"
+          />
+          <ComposerPrimitive.Send asChild>
+            <Button type="primary" text="Send" icon="paper-plane" />
+          </ComposerPrimitive.Send>
+        </ComposerPrimitive.Root>
+      </ThreadPrimitive.Root>
+    </AssistantRuntimeProvider>
+  );
 }

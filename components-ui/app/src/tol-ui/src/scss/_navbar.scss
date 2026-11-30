@@ -80,6 +80,34 @@
   }
 }
 
+// Keep Naut on the top row when the navigation links collapse.
+.tol-navbar-assistant {
+  align-self: center;
+  flex: none;
+  margin-left: .5rem;
+  &:empty { display: none; }
+
+  .tol-naut-icon {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none;
+    color: var(--tol-light);
+
+    &:hover, &:focus-visible { color: var(--tol-primary); }
+    &:focus-visible { outline: 2px solid currentColor; }
+  }
+}
+
+@media (max-width: 991.98px) {
+  .tol-navbar:not(.tol-navbar-mobile) {
+    .navbar-toggler { margin-left: auto; }
+    .navbar-collapse { order: 1; }
+  }
+
+  .tol-navbar-mobile .container { flex-wrap: nowrap; }
+  .tol-navbar-mobile .navbar-collapse { flex: 1; min-width: 0; }
+}
+
 // Also used on loader overlay
 .navbar-brand {
   text-transform: uppercase;
