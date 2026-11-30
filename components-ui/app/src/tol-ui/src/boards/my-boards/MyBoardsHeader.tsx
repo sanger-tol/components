@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { useState } from "react";
 import { useHistory } from "react-router-dom";
 import {
   BOARD_ENTITIES,
@@ -16,9 +17,8 @@ import {
   PopUpMessage,
   BOARD_MESSAGE_TEXT,
   useApp,
-  WEB_APPS,
 } from "../..";
-import { useState } from "react";
+
 
 export function MyBoardsHeader(props: PBoard) {
   const { boardDataSource } = props;
@@ -66,7 +66,7 @@ export function MyBoardsHeader(props: PBoard) {
           disabled={loading}
         />
       </div>
-      <h1>{MY_BOARDS_TITLE}</h1>
+      <h3>{MY_BOARDS_TITLE}</h3>
       <p>{MY_BOARDS_SUB_TITLE}</p>
     </div>
   );

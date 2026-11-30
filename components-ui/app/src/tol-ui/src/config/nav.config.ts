@@ -61,7 +61,7 @@ export const getProfileDefaultNavConfig = (): TNavConfig => {
       },
       "My Boards": {
         /** Only accessible by users with the WARDEN role by default; configurable by the app. */
-        access: USER_ROLES.WARDEN,
+        access: [USER_ROLES.WARDEN],
         path: {
           pageElementReference: "myBoards",
           route: URL_PATHS.MY_BOARDS,
