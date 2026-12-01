@@ -4,7 +4,6 @@ SPDX-FileCopyrightText: 2023 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-export * from "./aiAssistantPreview";
 export * from "./boards.config";
 export * from "./buttons.config";
 export * from "./componentSelection.config";

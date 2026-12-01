@@ -21,6 +21,14 @@ export interface PDrawer {
   setOpen: any;
   placement?: TDrawerPlacement;
   title: string;
+  id?: string;
+  className?: string;
+  size?: string;
+  backdrop?: boolean | "static";
+  autoFocus?: boolean;
+  enforceFocus?: boolean;
+  showFooter?: boolean;
+  closeButtonProps?: PButton;
   onSave?: () => void;
   onDiscard?: () => void;
   onClose?: () => void;
@@ -36,6 +44,14 @@ export function Drawer(props: PDrawer) {
     setOpen,
     placement = "right",
     title,
+    id,
+    className,
+    size,
+    backdrop = true,
+    autoFocus,
+    enforceFocus,
+    showFooter = true,
+    closeButtonProps = BUTTONS.CLOSE,
     hasPendingChanges = false,
     actionButtons = [],
     onSaveTestId,
@@ -67,22 +83,26 @@ export function Drawer(props: PDrawer) {
   return (
     <>
       <RSDrawer
-        className="tol-drawer"
+        id={id}
+        aria-labelledby={id ? `${id}-heading` : undefined}
+        className={["tol-drawer", className].filter(Boolean).join(" ")}
         placement={placement}
         open={open}
+        size={size}
+        backdrop={backdrop}
+        autoFocus={autoFocus}
+        enforceFocus={enforceFocus}
+        closeButton={false}
         onClose={onClose}
       >
         <Header>
-          <h5 className="tol-drawer-title">
+          <h5 id={id ? `${id}-heading` : undefined} className="tol-drawer-title">
             {title}
           </h5>
-          <Button
-            {...BUTTONS.CLOSE}
-            onClick={onClose}
-          />
+          <Button {...closeButtonProps} onClick={onClose} />
         </Header>
         <Body>{children}</Body>
-        <Footer>
+        {showFooter && <Footer>
           {onSave &&
             <Button
               {...BUTTONS.SAVE}
@@ -104,7 +124,7 @@ export function Drawer(props: PDrawer) {
               {...btn}
             />
           ))}
-        </Footer>
+        </Footer>}
       </RSDrawer>
       <AreYouSureModal
         open={openSaveModal}

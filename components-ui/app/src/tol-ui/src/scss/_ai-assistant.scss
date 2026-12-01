@@ -3,53 +3,91 @@
 
 #tol-smart-app-background {
   --tol-ai-width: clamp(20rem, 30vw, 29rem);
-  --tol-ai-gap: .5rem;
+  --tol-ai-gap: var(--tol-spacing-sm);
 }
 
-#root:has(.tol-ai-panel[open]) {
+#root:has(.tol-navbar-assistant [aria-expanded="true"]) {
   background-color: var(--tol-primary-translucent);
 }
 
-:where(#tol-smart-app-background:has(.tol-ai-panel[open])) {
+:where(#tol-smart-app-background:has(.tol-navbar-assistant [aria-expanded="true"])) {
   background-color: var(--bs-body-bg);
 }
 
-.tol-ai-panel {
-  background-color: var(--bs-body-bg);
-  position: fixed;
-  inset: var(--tol-ai-gap) var(--tol-ai-gap) var(--tol-ai-gap) auto;
-  z-index: 1032;
-  margin: 0;
-  width: var(--tol-ai-width);
-  max-width: calc(100% - 2 * var(--tol-ai-gap));
-  height: calc(100% - 2 * var(--tol-ai-gap));
-  max-height: none;
-  border: 1px solid var(--tol-grey);
-  border-radius: var(--tol-border-radius-lg);
-  overflow: hidden;
+.tol-ai-drawer.tol-drawer {
+  --tol-ai-width: clamp(20rem, 30vw, 29rem);
+  --tol-ai-gap: var(--tol-spacing-sm);
+
   padding: 0;
-  color: var(--bs-body-color);
-  box-shadow: -4px 0 24px #0002;
-  &[open] { display: flex; flex-direction: column; }
-  &::backdrop { background: #0006; }
-  header, .tol-ai-composer {
+  pointer-events: none;
+
+  .rs-drawer-content {
+    position: fixed;
+    inset: var(--tol-ai-gap) var(--tol-ai-gap) var(--tol-ai-gap) auto;
+    width: var(--tol-ai-width);
+    max-width: calc(100% - 2 * var(--tol-ai-gap));
+    height: calc(100% - 2 * var(--tol-ai-gap));
+    border: 1px solid var(--tol-grey);
+    border-radius: var(--tol-border-radius-lg);
+    background-color: var(--bs-body-bg);
+    display: flex;
+    flex-direction: column;
+    pointer-events: auto;
+  }
+
+  .rs-drawer-content .rs-drawer-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: .75rem;
-    padding: 1rem;
+    padding: var(--tol-spacing-md);
+    border-bottom: 1px solid var(--tol-grey);
   }
-  header { border-bottom: 1px solid var(--tol-grey); }
+
+  .rs-drawer-content .rs-drawer-header .tol-drawer-title {
+    margin: 0;
+    position: static;
+  }
+
+  .tol-ai-drawer-close {
+    width: auto;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+
+  .rs-drawer-header+.rs-drawer-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .rs-drawer-footer {
+    display: none;
+  }
 }
 
-.tol-ai-thread { display: flex; flex: 1; min-height: 0; flex-direction: column; }
-.tol-ai-history {
+.tol-ai-drawer-open.tol-drawer .rs-drawer-content {
+  transform: none;
+}
+
+.tol-ai-drawer .tol-ai-thread {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.tol-ai-drawer .tol-ai-history {
   flex: 1;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 1rem;
+  padding: var(--tol-spacing-md);
   background-color: var(--tol-bg-dark);
 }
+
 .tol-ai-message {
   @extend .tol-widget;
 
@@ -58,19 +96,73 @@
   max-width: 85%;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  strong { display: block; font-size: .85rem; }
+
+  strong {
+    display: block;
+    font-size: .85rem;
+  }
 }
+
 .tol-ai-history .tol-ai-message {
-  margin: 0 auto 1.5rem 0;
-  &.tol-ai-message-user { margin-inline: auto 0; }
+  margin: 0 auto calc(var(--tol-spacing-md) + var(--tol-spacing-sm)) 0;
+
+  &.tol-ai-message-user {
+    margin-inline: auto 0;
+  }
 }
+
 .tol-ai-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--tol-spacing-sm) + var(--tol-spacing-xs));
+  padding: var(--tol-spacing-md);
   border-top: 1px solid var(--tol-grey);
-  textarea { flex: 1; min-width: 0; max-height: 8rem; }
+
+  textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 8rem;
+  }
 }
 
 @media (min-width: 768px) {
-  #tol-smart-app-background:has(.tol-ai-panel[open]) {
+  #tol-smart-app-background:has(.tol-navbar-assistant [aria-expanded="true"]) {
+    --tol-ai-app-offset: calc(var(--tol-ai-width) + 2 * var(--tol-ai-gap));
+    border: 1px solid var(--tol-grey);
+    border-radius: var(--tol-border-radius-lg);
+    animation: tol-ai-app-shrink 300ms ease-out both;
+    position: fixed;
+    inset: var(--tol-ai-gap) var(--tol-ai-app-offset) var(--tol-ai-gap) var(--tol-ai-gap);
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    .tol-navbar {
+      left: var(--tol-ai-gap);
+      right: var(--tol-ai-app-offset);
+    }
+
+    .tol-navbar:not(.tol-navbar-mobile) {
+      top: var(--tol-ai-gap);
+    }
+  }
+}
+
+@keyframes tol-ai-app-shrink {
+  from {
+    inset: 0;
+    border-radius: 0;
+  }
+
+  to {
+    inset: var(--tol-ai-gap) var(--tol-ai-app-offset) var(--tol-ai-gap) var(--tol-ai-gap);
+    border-radius: var(--tol-border-radius-lg);
+  }
+}
+
+@media (min-width: 768px) {
+  #tol-smart-app-background.tol-ai-app-expanding {
     --tol-ai-app-offset: calc(var(--tol-ai-width) + 2 * var(--tol-ai-gap));
     border: 1px solid var(--tol-grey);
     border-radius: var(--tol-border-radius-lg);
@@ -79,11 +171,45 @@
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
-    .tol-navbar { left: var(--tol-ai-gap); right: var(--tol-ai-app-offset); }
-    .tol-navbar:not(.tol-navbar-mobile) { top: var(--tol-ai-gap); }
+    animation: tol-ai-app-expand 300ms ease-in both;
+
+    .tol-navbar {
+      left: var(--tol-ai-gap);
+      right: var(--tol-ai-app-offset);
+    }
+
+    .tol-navbar:not(.tol-navbar-mobile) {
+      top: var(--tol-ai-gap);
+    }
   }
 }
+
+@keyframes tol-ai-app-expand {
+  from {
+    inset: var(--tol-ai-gap) var(--tol-ai-app-offset) var(--tol-ai-gap) var(--tol-ai-gap);
+    border-radius: var(--tol-border-radius-lg);
+  }
+
+  to {
+    inset: 0;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tol-smart-app-background:has(.tol-navbar-assistant [aria-expanded="true"]),
+  #tol-smart-app-background.tol-ai-app-expanding {
+    animation-duration: 1ms;
+  }
+}
+
 @media (max-width: 767px) {
-  .tol-ai-panel { width: min(100%, 28rem); padding-bottom: env(safe-area-inset-bottom); }
-  body:has(.tol-ai-panel[open]) { overflow: hidden; }
+  .tol-ai-drawer-open .rs-drawer-content {
+    width: min(100%, 28rem);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  body:has(.tol-navbar-assistant [aria-expanded="true"]) {
+    overflow: hidden;
+  }
 }
