@@ -4,24 +4,18 @@ SPDX-FileCopyrightText: 2026 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import type { ChatModelAdapter } from "@assistant-ui/react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, Placeholder } from "..";
-import { readSessionItem, writeSessionItem } from "./session";
+import { Button } from "../buttons/Button";
+import { Placeholder } from "../general/Placeholder";
+import { useOnResize } from "../hooks/useOnResize";
+import type { PAiAssistant } from "../interfaces/AiAssistant";
+import { Drawer } from "../overlays/Drawer";
+import { readSessionItem, writeSessionItem } from "./utils";
 
 const AssistantThread = lazy(() =>
   import("./AssistantThread").then(({ AssistantThread }) => ({ default: AssistantThread })),
 );
-
-export interface PAiAssistant {
-  /** Tab storage key scoped to this app and user. */
-  sessionKey: string;
-  /** Navbar slot for the launcher, when navigation is visible. */
-  launcherHost: HTMLDivElement | null;
-  /** Chat backend to use instead of the local preview. */
-  adapter?: ChatModelAdapter;
-}
 
 /**
  * Displays a docked chat on desktop and a modal chat on mobile.
@@ -32,41 +26,59 @@ export function AiAssistant(props: PAiAssistant) {
   const openKey = `${sessionKey}:open`;
   const [open, setOpen] = useState(() => readSessionItem(openKey) === "true");
   const [started, setStarted] = useState(open);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [closing, setClosing] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
+  const viewport = useRef<Element | null>(null);
+  if (!viewport.current && typeof document !== "undefined") {
+    viewport.current = document.documentElement;
+  }
+  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth <= 767);
+
+  useOnResize(viewport, () => setIsMobile(window.innerWidth <= 767), ".tol-smart-app");
 
   useEffect(() => {
-    const panel = dialog.current;
-    if (!panel || !open) return;
+    if (!closing) return;
 
-    const mobile = window.matchMedia("(max-width: 767px)");
-    const show = () => {
-      if (panel.open) panel.close();
-      if (mobile.matches) {
-        panel.showModal();
-      } else {
-        panel.show();
+    const app = document.getElementById("tol-smart-app-background");
+    if (!app) {
+      setClosing(false);
+      return;
+    }
+
+    const finishExpansion = (event: AnimationEvent) => {
+      if (event.target === app && event.animationName === "tol-ai-app-expand") {
+        setClosing(false);
       }
     };
 
-    show();
-    mobile.addEventListener("change", show);
+    app.classList.add("tol-ai-app-expanding");
+    app.addEventListener("animationend", finishExpansion);
+    const fallback = window.setTimeout(() => setClosing(false), 350);
+
     return () => {
-      mobile.removeEventListener("change", show);
-      panel.close();
-      launcher.current?.focus({ preventScroll: true });
+      window.clearTimeout(fallback);
+      app.removeEventListener("animationend", finishExpansion);
+      app.classList.remove("tol-ai-app-expanding");
     };
-  }, [open]);
+  }, [closing]);
+
+  const setAssistantOpen = (nextOpen: boolean) => {
+    const app = document.getElementById("tol-smart-app-background");
+    if (nextOpen) {
+      app?.classList.remove("tol-ai-app-expanding");
+      setClosing(false);
+    } else if (open && window.innerWidth >= 768) {
+      app?.classList.add("tol-ai-app-expanding");
+      setClosing(true);
+    }
+    writeSessionItem(openKey, String(nextOpen));
+    setOpen(nextOpen);
+    if (!nextOpen) launcher.current?.focus({ preventScroll: true });
+  };
 
   const toggleAssistant = () => {
     setStarted(true);
-    writeSessionItem(openKey, String(!open));
-    setOpen(!open);
-  };
-
-  const closeAssistant = () => {
-    writeSessionItem(openKey, "false");
-    setOpen(false);
+    setAssistantOpen(!open);
   };
 
   return (
@@ -80,23 +92,25 @@ export function AiAssistant(props: PAiAssistant) {
         aria-expanded={open}
         onClick={toggleAssistant}
       />, launcherHost)}
-      <dialog
+      <Drawer
         id="tol-ai-panel"
-        className="tol-ai-panel"
-        ref={dialog}
-        aria-labelledby="tol-ai-heading"
-        onCancel={(event) => {
-          event.preventDefault();
-          closeAssistant();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") closeAssistant();
+        open={open}
+        setOpen={setAssistantOpen}
+        title="Your AI Assistant - Naut"
+        className={`tol-ai-drawer${open ? " tol-ai-drawer-open" : ""}`}
+        size="md"
+        backdrop={isMobile}
+        autoFocus={isMobile}
+        enforceFocus={isMobile}
+        showFooter={false}
+        closeButtonProps={{
+          icon: "minus",
+          type: "warning",
+          outline: true,
+          wrapperClassName: "tol-ai-drawer-close",
+          "aria-label": "Minimize Naut chat",
         }}
       >
-        <header>
-          <strong id="tol-ai-heading">Your AI Assistant - Naut</strong>
-          <Button icon="minus" type="warning" outline aria-label="Minimize Naut chat" onClick={closeAssistant} />
-        </header>
         {started && (
           <Suspense fallback={
             <div className="tol-ai-history" role="status" aria-label="Loading Naut chat">
@@ -106,7 +120,7 @@ export function AiAssistant(props: PAiAssistant) {
             <AssistantThread adapter={adapter} sessionKey={sessionKey} />
           </Suspense>
         )}
-      </dialog>
+      </Drawer>
     </>
   );
 }

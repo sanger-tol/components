@@ -10,29 +10,21 @@ import {
   ThreadPrimitive,
   useLocalRuntime,
 } from "@assistant-ui/react";
-import type { ChatModelAdapter } from "@assistant-ui/react";
 import { useEffect, useState } from "react";
-import { AI_ASSISTANT_PREVIEW_ADAPTER, Button } from "..";
+import { Button } from "../buttons/Button";
+import { AI_ASSISTANT_MESSAGES } from "../constants/ai.constants";
+import type { PAssistantThread } from "../interfaces/AiAssistant";
 import { ChatMessage } from "./ChatMessage";
-import { readChatSession, writeSessionItem } from "./session";
-
-export interface PAssistantThread {
-  /** Tab storage key scoped to this app and user. */
-  sessionKey: string;
-  /** Chat backend to use instead of the local preview. */
-  adapter?: ChatModelAdapter;
-}
+import { aiAssistantPreviewAdapter, readChatSession, writeSessionItem } from "./utils";
 
 /**
- * @returns The conversation history and message composer.
+ * The conversation history and message composer.
  */
 export function AssistantThread(props: PAssistantThread) {
   const { adapter, sessionKey } = props;
   const [saved] = useState(() => readChatSession(sessionKey));
-  const welcomeText = adapter
-    ? "Hey, I’m Naut, your AI assistant. What would you like to know?"
-    : "Hey, I’m Naut, your AI assistant. I’m in offline preview mode, so I can’t look up live data. Try asking me “Is my chat history saved?”";
-  const runtime = useLocalRuntime(adapter ?? AI_ASSISTANT_PREVIEW_ADAPTER, {
+  const welcomeText = adapter ? AI_ASSISTANT_MESSAGES.WELCOME : AI_ASSISTANT_MESSAGES.PREVIEW_WELCOME;
+  const runtime = useLocalRuntime(adapter ?? aiAssistantPreviewAdapter, {
     initialMessages: saved?.messages.length ? saved.messages : [{ role: "assistant", content: welcomeText }],
   });
 

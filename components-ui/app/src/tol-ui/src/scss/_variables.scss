@@ -128,12 +128,6 @@ $tol-brand-wechat-dark: #7fe7b4 !default;
   --tol-royal-light: #{$tol-royal-light};
   --tol-royal-dark: #{$tol-royal-dark};
 
-  --tol-ai: var(--tol-royal);
-  --tol-ai-dark: var(--tol-royal-dark);
-  --tol-ai-translucent: var(--tol-royal-translucent);
-  --tol-ai-gradient: linear-gradient(120deg, var(--tol-ai), #7450bc, var(--tol-primary-dark));
-  --tol-ai-gradient-hover: linear-gradient(120deg, var(--tol-ai-dark), #603da4, var(--tol-primary-dark));
-
   --tol-brand-github: #{$tol-brand-github};
   --tol-brand-github-dark: #{$tol-brand-github-dark};
   --tol-brand-gitlab: #{$tol-brand-gitlab};
@@ -335,18 +329,6 @@ $danger: $tol-danger !default;
 .tol-danger-light-bg { background-color: var(--tol-danger-light) !important; }
 .tol-danger-dark-bg { background-color: var(--tol-danger-dark) !important; }
 .tol-royal-bg { background-color: var(--tol-royal) !important; }
-.tol-ai-bg {
-  background-color: var(--tol-ai) !important;
-  background-image: var(--tol-ai-gradient);
-}
-.tol-ai-translucent-bg {
-  background-image: linear-gradient(120deg, var(--tol-ai-translucent), var(--tol-primary-translucent));
-}
-.tol-ai-border {
-  border: 1px solid transparent;
-  background: linear-gradient(var(--tol-ai-border-surface, var(--tol-bg)), var(--tol-ai-border-surface, var(--tol-bg))) padding-box,
-              var(--tol-ai-gradient) border-box;
-}
 .tol-royal-translucent-bg { background-color: var(--tol-royal-translucent) !important; }
 .tol-royal-light-bg { background-color: var(--tol-royal-light) !important; }
 .tol-royal-dark-bg { background-color: var(--tol-royal-dark) !important; }
@@ -383,17 +365,6 @@ $danger: $tol-danger !default;
 .tol-danger-light-colour { color: var(--tol-danger-light) !important; }
 .tol-danger-dark-colour { color: var(--tol-danger-dark) !important; }
 .tol-royal-colour { color: var(--tol-royal) !important; }
-.tol-ai-colour {
-  color: var(--tol-ai) !important;
-
-  @supports (background-clip: text) {
-    @media (forced-colors: none) {
-      background-image: var(--tol-ai-gradient);
-      background-clip: text;
-      color: transparent !important;
-    }
-  }
-}
 .tol-royal-translucent-colour { color: var(--tol-royal-translucent) !important; }
 .tol-royal-light-colour { color: var(--tol-royal-light) !important; }
 .tol-royal-dark-colour { color: var(--tol-royal-dark) !important; }

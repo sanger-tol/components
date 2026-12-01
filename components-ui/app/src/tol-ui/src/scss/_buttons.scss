@@ -22,7 +22,6 @@ $types: (
   "success": --tol-success,
   "error": --tol-danger,
   "edit": --tol-royal,
-  "ai": --tol-ai,
   "warning": --tol-warning,
 );
 
@@ -54,16 +53,6 @@ $sizes: (
       background-color: var(#{$color}-translucent) !important;
       color: var($color);
       box-shadow: var(--tol-shadow-subtle);
-
-      @if $type == "ai" {
-        &.tol-ai-bg:not(:disabled) {
-          background-clip: padding-box;
-          border-color: var(--tol-ai) !important;
-          color: var(--tol-light) !important;
-
-          &:hover, &:active { background-image: var(--tol-ai-gradient-hover); }
-        }
-      }
 
       // Apply size-specific styles
       @each $property, $value in $dimensions {

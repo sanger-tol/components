@@ -23,8 +23,6 @@ import {
 } from "..";
 
 export interface PNavBar {
-  /** Receives the launcher slot outside the collapsible navigation. */
-  assistantLauncherRef?: RefCallback<HTMLDivElement>;
   /**
    * The brand to display in the navigation bar. Hidden when running in mobile mode.
    */
@@ -69,6 +67,8 @@ export interface PNavBar {
    * Optional configuration for mobile navigation.
    */
   mobileOptions?: IMobileOptions;
+  /** Receives the launcher slot outside the collapsible navigation. */
+  assistantLauncherRef?: RefCallback<HTMLDivElement>;
 }
 
 /**
@@ -88,6 +88,7 @@ export function NavBar(props: PNavBar) {
     user,
     onLogout,
     mobileOptions,
+    assistantLauncherRef,
   } = props;
 
   const isMobile = mobileOptions?.enabled ?? false;
@@ -151,7 +152,7 @@ export function NavBar(props: PNavBar) {
               </div>
             )}
           </Navbar.Collapse>
-          {props.assistantLauncherRef && (
+          {assistantLauncherRef && (
             <div className="tol-navbar-assistant" ref={props.assistantLauncherRef} />
           )}
         </Container>

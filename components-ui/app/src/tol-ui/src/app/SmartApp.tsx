@@ -13,7 +13,7 @@ import {
 } from "react-router-dom";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import Navigation from "./Navigation";
-import { AiAssistant } from "../ai-assistant/AiAssistant";
+import { AiAssistant } from "../ai-assistant";
 import type { ChatModelAdapter } from "@assistant-ui/react";
 import {
   Callback,
