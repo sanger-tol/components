@@ -32,20 +32,8 @@ export function AdvancedSearchTab(props: PAdvancedSearchTab) {
 
   const handleOnChange = async (value: string) => {
     setSearchValue(value);
-    if (value.slice(-1) === ".") {
-      // TODO Uncomment when availableRelationships functionality is needed on the dropdown
 
-      // await dataSource.getAvailableRelationships(objectType, value.slice(0, -1)).then((data: string[] | undefined) => {
-      //   if (data) {
-      //     const updatedOptions = data.map((relationship) => {
-      //       return value + relationship;
-      //     })
-      //     setAvailableRelationships(updatedOptions);
-      //   } else {
-      //     setAvailableRelationships(undefined);
-      //   }
-      // });
-    } else {
+    if (!(value.slice(-1) === ".")) {
       setIsAttributeAvailable(false);
       await dataSource.getAttributeDescriptor({ objectType: objectType, field: value }).then((data: IAttributeDescriptor | undefined) => {
         if (data !== undefined) {
