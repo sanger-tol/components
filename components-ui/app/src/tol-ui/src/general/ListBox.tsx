@@ -7,6 +7,7 @@ SPDX-License-Identifier: MIT
 import type { ReactNode } from "react";
 import { CheckTree as RSCheckTree } from "rsuite";
 import type { CheckTreeProps as RSCheckTreeProps } from "rsuite";
+import type { TreeNode } from "rsuite/esm/internals/Tree/types";
 
 import { stopPropagation } from "..";
 
@@ -33,26 +34,28 @@ export interface PListBox {
 export function ListBox(props: PListBox) {
   const { data, value, onChange, renderItemLeft, renderItemRight } = props;
 
+  const renderItem = (node: TreeNode) => (
+    <span className="tol-list-box__item" role="listitem">
+      <span className="tol-list-box__item-left">
+        {renderItemLeft ? renderItemLeft(node) : node.label}
+      </span>
+      <span
+        className="tol-list-box__item-right"
+        onMouseDown={stopPropagation}
+        onClick={stopPropagation}
+        onKeyDown={stopPropagation}
+      >
+        {renderItemRight ? renderItemRight(node) : null}
+      </span>
+    </span>
+  );
+
   return (
     <RSCheckTree
       className="tol-list-box"
       role="listbox"
       data={data}
-      renderTreeNode={(node) => (
-        <span className="tol-list-box__item" role="listitem">
-          <span className="tol-list-box__item-left">
-            {renderItemLeft ? renderItemLeft(node) : node.label}
-          </span>
-          <span
-            className="tol-list-box__item-right"
-            onMouseDown={stopPropagation}
-            onClick={stopPropagation}
-            onKeyDown={stopPropagation}
-          >
-            {renderItemRight ? renderItemRight(node) : null}
-          </span>
-        </span>
-      )}
+      renderTreeNode={renderItem}
       value={value}
       onChange={onChange}
     />
