@@ -54,7 +54,7 @@ export function MyFieldsTab(props: PMyFieldsTab) {
         and_: {
           "object_type": { eq: { value: objectType } },
           "user_id": { eq: { value: userId } },
-          "data_source_config_id": { eq: { value: dataSource.getDataSourceConfigId() } },
+          "data_source_config_id": { eq: { value: await dataSource.getDataSourceConfigId() } },
         }
       },
       requestedFields: ["id", "display_name"]
