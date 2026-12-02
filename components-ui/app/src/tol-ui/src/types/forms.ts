@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
+import { Schema as RSSchema } from "rsuite";
 import type {
   ITextField,
   IEmailField,
@@ -25,6 +26,8 @@ import type {
   ICheckboxField,
   IAttributeSelectorField,
 } from ".."
+
+export type TFormSchemaType = ReturnType<(typeof RSSchema.Types)[keyof typeof RSSchema.Types]>;
 
 export type TFormField =
   | ITextField

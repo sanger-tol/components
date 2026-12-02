@@ -28,6 +28,7 @@ import type {
   ListGetter,
   TDataObjectListOrNull,
   TFormField,
+  TFormSchemaType,
 } from "../..";
 
 export function attributeSelectorSearchBy(keyword: string, label: any, entityMeta: IEntityMeta, objectType: string) {
@@ -451,7 +452,7 @@ export async function fetchCustomFieldFunctions(configDataSource: ListGetter): P
 
 export function convertCustomFieldPythonTypeToFormField(
   pythonType: string
-): [Omit<TFormField, "name">, ReturnType<(typeof Schema.Types)[keyof typeof Schema.Types]>] {
+): [Omit<TFormField, "name">, TFormSchemaType] {
   if (pythonType == "int") {
     return [
       { type: "text" } as ITextField,
