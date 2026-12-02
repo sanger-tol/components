@@ -76,6 +76,7 @@ export function filterAttributes(
   return formatFilteredAttributes(filteredAttributes);
 }
 
+/** @deprecated Will be deprecated alongside entity meta */
 export function getAttributeDetail(
   entityMeta: IEntityMeta,
   endpoint: string,
