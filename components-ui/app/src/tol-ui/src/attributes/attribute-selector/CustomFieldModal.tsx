@@ -48,6 +48,13 @@ export interface PCustomFieldModal extends IRemoteTarget {
   refreshCustomFieldList: () => void | Promise<void>;
 }
 
+/**
+ * Modal for creating, editing, and deleting a user-defined custom field.
+ *
+ * Loads the available runtime functions, generates form controls from their
+ * Python-typed parameters, and persists the resulting definition through the
+ * configured data source.
+ */
 export default function CustomFieldModal(props: PCustomFieldModal) {
   const {
     open,
