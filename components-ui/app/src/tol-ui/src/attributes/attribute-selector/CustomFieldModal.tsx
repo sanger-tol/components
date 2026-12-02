@@ -343,14 +343,34 @@ export default function CustomFieldModal(props: PCustomFieldModal) {
           value={chosenName}
           onChange={setChosenName}
         />
-        <FormTextField
-          id="custom-field-return-type"
-          name="returnType"
-          label="Return Type"
-          type="text"
-          value={chosenReturnType}
-          onChange={setChosenReturnType}
-        />
+        {/* <div>
+          <FormLabel label="Return Type" />
+          <SingleSelect
+            id="custom-field-return-type"
+            name="returnType"
+            value={chosenReturnType}
+            onChange={setChosenReturnType}
+            data={[
+              { label: "String", value: "str" },
+              { label: "Boolean", value: "bool" },
+              { label: "Integer", value: "int" },
+              { label: "Floating-Point Number", value: "float" },
+            ]}
+          />
+        </div> */}
+        <FormComponentWrapper name="returnType" label="Return Type">
+          <SingleSelect
+            block
+            value={chosenReturnType}
+            onChange={setChosenReturnType}
+            data={[
+              { label: "String", value: "str" },
+              { label: "Boolean", value: "bool" },
+              { label: "Integer", value: "int" },
+              { label: "Floating-Point Number", value: "float" },
+            ]}
+          />
+        </FormComponentWrapper>
         <FormTextField
           id="custom-field-description"
           name="description"
