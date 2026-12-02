@@ -86,6 +86,14 @@ export function AttributeSelector(props: PAttributeSelector) {
     testid
   } = props;
 
+  const user = useAuth().user;
+  // Show only if logged in and the tab is enabled
+  const showMyFieldsTab = Boolean(user) && myFieldsTab;
+
+  const placeholder = maxSelections && maxSelections === 1
+    ? "Select an attribute"
+    : props.placeholder || "Select attributes";
+
   const [loading, setLoading] = useState(true);
   const [entityMeta, setEntityMeta] = useState<any>({});
   const [recommendedOn, setRecommendedOn] = useState<boolean>(
@@ -104,14 +112,6 @@ export function AttributeSelector(props: PAttributeSelector) {
     }
     setNestedOverlayOpen(open);
   };
-
-  const user = useAuth().user;
-  // Show only if logged in and the tab is enabled
-  const showMyFieldsTab = Boolean(user) && myFieldsTab;
-
-  const placeholder = maxSelections && maxSelections === 1
-    ? "Select an attribute"
-    : props.placeholder || "Select attributes";
 
   useEffect(() => {
     dataSource
