@@ -82,7 +82,7 @@ export function AttributeSelector(props: PAttributeSelector) {
     setAttributeMeta,
     groupBy,
     advanceTab,
-    myFieldsTab,
+    myFieldsTab = true,
     testid
   } = props;
 

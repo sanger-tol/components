@@ -126,6 +126,7 @@ export default function CustomFieldModal(props: PCustomFieldModal) {
         ...(fieldConfig.type === "attributeselector" && {
           dataSource: attributeDataSource,
           objectType,
+          myFieldsTab: false,
         }),
         name: paramName,
         label: paramName
