@@ -28,7 +28,6 @@ export function AdvancedSearchTab(props: PAdvancedSearchTab) {
 
   const [searchValue, setSearchValue] = useState<string>("");
   const [isAttributeAvailable, setIsAttributeAvailable] = useState<boolean>(false);
-  // const [availableRelationships, setAvailableRelationships] = useState<string[] | undefined>(undefined);
 
   const handleOnChange = async (value: string) => {
     setSearchValue(value);
