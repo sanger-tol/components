@@ -58,11 +58,16 @@ export function MyFieldsTab(props: PMyFieldsTab) {
       },
       requestedFields: ["id", "display_name"]
     });
-    setCustomFields(response?.map(obj => ({
-      id: obj!.id,
-      displayName: obj!.display_name,
-      systemName: `custom_${obj!.id}`
-    })) ?? []);
+
+    const sortedCustomFields = response
+      ?.map(obj => ({
+        id: obj!.id,
+        displayName: obj!.display_name as string,
+        systemName: `custom_${obj!.id}`
+      }))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+    setCustomFields(sortedCustomFields ?? []);
   };
 
   useEffect(() => {
