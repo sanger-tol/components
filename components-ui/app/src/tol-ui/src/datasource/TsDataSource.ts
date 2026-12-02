@@ -104,6 +104,11 @@ export class TsDataSource implements
     return baseURL;
   }
 
+  /** @returns The Base URL used by this data source */
+  public getBaseUrl(): string | undefined {
+    return this.baseURL;
+  }
+
   /** @returns The configured data source instance ID for this source */
   public getDataSourceInstanceId(): string | undefined {
     return this.dataSourceInstanceId;
@@ -128,14 +133,6 @@ export class TsDataSource implements
     });
 
     return Number(getFieldByName(dataSourceInstance, "data_source_config.id"));
-  }
-
-  public getBaseUrl(): string | undefined {
-    return this.baseURL;
-  }
-
-  public getDataspace(): string | undefined {
-    return this.dataspace;
   }
 
   public generateEndpoint(target?: string, suffix?: string): string {
