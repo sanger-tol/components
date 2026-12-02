@@ -8,16 +8,15 @@ import { useEffect, useState } from "react";
 import { Checkbox as RSCheckbox } from "rsuite";
 
 import {
-  AdvancedSearchTab,
   attributeSelectorSearchBy,
   handleAttributeSelectorKeyNavigation,
   handleSetAttributes,
   MenuItem,
-  MyFieldsTab,
   renderTotalSelectedItems,
   updateProvenanceFields
 } from ".";
 import {
+  AttributeSelectorTabs,
   extractProvenancesForAttribute,
   filterAttributes,
   getAllAttributeData,
@@ -29,7 +28,6 @@ import {
   PROVENANCE_IN_FIELD_REGEX,
   PROVENANCE_IN_FIELD_REGEX_GLOBAL,
   SourceTag,
-  Tabs,
   useAuth,
 } from "../..";
 import type {
@@ -233,45 +231,21 @@ export function AttributeSelector(props: PAttributeSelector) {
         renderMenuItem={(l: any, index: number) => RenderMenuItem(l, index)}
         renderMenu={
           advanceTab || showMyFieldsTab ? (menu) =>
-            <div className="tol-attribute-selector__tabs">
-              <Tabs defaultActiveKey="all">
-                <Tabs.Tab eventKey="all" title="All">
-                  {menu}
-                </Tabs.Tab>
-                {advanceTab && (
-                  <Tabs.Tab eventKey="advanced" title="Advanced Search">
-                    <AdvancedSearchTab
-                      dataSource={dataSource}
-                      objectType={objectType}
-                      setAttributes={
-                        setAttributes as React.Dispatch<React.SetStateAction<string[]>>
-                      }
-                    />
-                  </Tabs.Tab>
-                )}
-                {showMyFieldsTab && (
-                  <Tabs.Tab eventKey="myFields" title="My Fields">
-                    <MyFieldsTab
-                      objectType={objectType}
-                      dataSource={dataSource}
-                      userId={user!.id}
-                      value={attribute}
-                      onNestedOverlayChange={handleNestedOverlayChange}
-                      onChange={(newAttributes) => {
-                        handleSetAttributes(
-                          newAttributes,
-                          maxSelections!,
-                          setAttributes,
-                          entityMeta,
-                          objectType,
-                          setAttributeMeta
-                        );
-                      }}
-                    />
-                  </Tabs.Tab>
-                )}
-              </Tabs>
-            </div>
+            <AttributeSelectorTabs
+              allTabContents={menu}
+              showAdvancedSearchTab={advanceTab}
+              showMyFieldsTab={showMyFieldsTab}
+              objectType={objectType}
+              dataSource={dataSource}
+              attributes={attribute}
+              setAttributes={setAttributes}
+              userId={user?.id}
+              handleNestedOverlayChange={handleNestedOverlayChange}
+              handleSetAttributes={handleSetAttributes}
+              maxSelections={maxSelections}
+              entityMeta={entityMeta}
+              setAttributeMeta={setAttributeMeta}
+            />
           : undefined
         }
         renderValue={(values: string[]) => {
