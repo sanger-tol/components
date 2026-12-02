@@ -26,6 +26,7 @@ import {
   isEmptyFieldValue,
   isReadOnlyStatus,
   isRecord,
+  resolveFormOptions,
 } from "../..";
 import type {
   IAutocompleteField,
@@ -229,16 +230,22 @@ export function renderFormField(
         );
       }
     case "multipleselect":
-      const multipleselectField = field as IMultipleselectField;
+      const {optionsFrom, ...selectProps} = field as IMultipleselectField;
       const multipleSelectValue = fieldValue;
+
+      const data = optionsFrom ?
+      resolveFormOptions(source.data, optionsFrom) :
+      selectProps.data;
+
       return (
         <MultipleSelect
-          {...multipleselectField}
+          {...selectProps}
+          data={data}
           id={controlId}
           disabled={Boolean(
             readOnly ||
-            multipleselectField.disabled ||
-            multipleselectField.disabledWhen?.(context.formData),
+            selectProps.disabled ||
+            selectProps.disabledWhen?.(context.formData),
           )}
           readOnly={readOnly}
           placeholder={placeholder}

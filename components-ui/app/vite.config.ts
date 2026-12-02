@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2024 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import viteTsconfigPaths from "vite-tsconfig-paths";
 import fs from "fs";
@@ -20,10 +20,13 @@ const httpsConfig =
         key: fs.readFileSync(keyPath),
         cert: fs.readFileSync(certPath),
       }
-    : false;
+    : undefined;
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), viteTsconfigPaths()],
+  resolve: mode === "test"
+    ? { dedupe: ["react", "react-dom", "rsuite"] }
+    : undefined,
   build: {
     emptyOutDir: true,
     outDir: "build",
@@ -44,7 +47,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/setupTests.ts"],
-    testMatch: ["**/*.test.tsx"],
     exclude: ["**/node_modules/**", "**/dist/**", "**/playwright/**"],
     globals: true,
     onConsoleLog(log: string, type: "stdout" | "stderr"): false | void {
@@ -59,4 +61,4 @@ export default defineConfig({
       inline: ["@react-leaflet/core", "react-leaflet-cluster"],
     },
   },
-});
+}));

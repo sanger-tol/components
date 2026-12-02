@@ -7,6 +7,7 @@ SPDX-License-Identifier: MIT
 import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
+import { Form } from "rsuite";
 import { FormTextField } from "../../tol-ui/src/forms/fields/FormTextField";
 
 vi.mock("../../tol-ui/src", async () => {
@@ -31,23 +32,25 @@ describe("FormTextField control props", () => {
   test("keeps form metadata on the wrapper rather than the input", () => {
     const onChange = vi.fn();
     render(
-      <FormTextField
-        id="title"
-        name="title"
-        automatic
-        recommended
-        requiredAsText
-        section="general"
-        multiple
-        minOne
-        onMinus={vi.fn()}
-        rowButton={() => ({ text: "Action" })}
-        readOnly
-        required
-        value="Existing title"
-        placeholder="Enter a title"
-        onChange={onChange}
-      />,
+      <Form>
+        <FormTextField
+          id="title"
+          name="title"
+          automatic
+          recommended
+          requiredAsText
+          section="general"
+          multiple
+          minOne
+          onMinus={vi.fn()}
+          rowButton={() => ({ text: "Action" })}
+          readOnly
+          required
+          value="Existing title"
+          placeholder="Enter a title"
+          onChange={onChange}
+        />
+      </Form>,
     );
 
     const input = screen.getByRole("textbox");

@@ -6,10 +6,7 @@ SPDX-License-Identifier: MIT
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { ReactNode, MouseEventHandler } from "react";
 import { FormAllInOne } from "../../tol-ui/src/forms/FormAllInOne";
-import { MultipleFormInput } from "../../tol-ui/src/forms/fields/MultipleFormInput";
-import type { PMultipleFormInput } from "../../tol-ui/src/forms/fields/MultipleFormInput";
 import type {
   IFormConfig,
   IFormSearchConfig,
@@ -19,49 +16,13 @@ type TLookupResult = {
   title: string;
 };
 
-vi.mock("../../tol-ui/src", async () => {
-  const { Form } = await import("rsuite");
-  return {
-    RSForm: Form,
-    FormTextField: ({ label, name, value, onChange, errorText }: {
-      label: string;
-      name: string;
-      value: string;
-      onChange: (value: string) => void;
-      errorText?: string;
-    }) => <label>{label}<input name={name} value={value}
-      onChange={(event) => onChange(event.target.value)} />
-      {errorText && <span>{errorText}</span>}</label>,
-    Button: ({ text, icon, onClick, disabled }: {
-      text: ReactNode;
-      icon?: string;
-      onClick: MouseEventHandler<HTMLButtonElement>;
-      disabled?: boolean;
-    }) => <button type="button" onClick={onClick} disabled={disabled}>{text ?? icon}</button>,
-    MultipleFormInput: (props: PMultipleFormInput) => <MultipleFormInput {...props} />,
-    FormComponentWrapper: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-    createNewInput: vi.fn(),
-    createInitialDataSnapshot: (config: IFormConfig, initialData?: object) =>
-      Object.fromEntries(config.fields.map((field) => [
-        field.name,
-        (initialData as Record<string, unknown> | undefined)?.[field.name] ?? "",
-      ])),
-    deepestEqual: (first: unknown, second: unknown) =>
-      JSON.stringify(first) === JSON.stringify(second),
-    normaliseCaps: (value: string) => value,
-    validateForm: (_formRef: unknown, data: object, onSubmit?: (data: object, valid: boolean) => void) => {
-      onSubmit?.(data, true);
-      return true;
-    },
-  };
-});
-
 const FORM_CONFIG: IFormConfig = {
   fields: [
     {
       name: "title",
       label: "Title",
       type: "text",
+      placeholder: "Enter title",
       required: true,
     },
   ],
@@ -91,7 +52,7 @@ describe("FormAllInOne search mode", () => {
 
   test("keeps ordinary forms visible when search is not configured", () => {
     render(<FormAllInOne formConfig={FORM_CONFIG} initialData={{ title: "Existing" }} />);
-    expect(screen.getByLabelText("Title")).toHaveValue("Existing");
+    expect(screen.getByPlaceholderText("Enter title")).toHaveValue("Existing");
     expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
   });
 
@@ -109,7 +70,7 @@ describe("FormAllInOne search mode", () => {
     }
     render(<FormAllInOne formConfig={{ fields }} initialData={{ title: { title1: "Existing" } }} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "minus" }));
+    fireEvent.click(screen.getByRole("button", { name: "" }));
 
     expect(onMinus).toHaveBeenCalledWith("title1", "Existing", expect.any(Function));
     expect(screen.getByDisplayValue("Existing")).toBeInTheDocument();
@@ -125,7 +86,7 @@ describe("FormAllInOne search mode", () => {
       initialData={{ title: { title1: "Existing" } }}
     />);
 
-    fireEvent.click(screen.getByRole("button", { name: "minus" }));
+    fireEvent.click(screen.getByRole("button", { name: "" }));
 
     expect(screen.queryByDisplayValue("Existing")).not.toBeInTheDocument();
   });
@@ -163,7 +124,7 @@ describe("FormAllInOne search mode", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Search DOI").closest("form")).not.toBeNull();
+    expect(screen.getByPlaceholderText("Enter a DOI").closest("form")).not.toBeNull();
   });
 
   test("reveals the manual fields when manual entry is selected", () => {
@@ -174,9 +135,9 @@ describe("FormAllInOne search mode", () => {
       />,
     );
 
-    expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Enter title")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Enter manually" }));
-    expect(screen.getByLabelText("Title")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Enter title")).toBeInTheDocument();
   });
 
   test("prefills the same form with successful search results", async () => {
@@ -190,13 +151,13 @@ describe("FormAllInOne search mode", () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText("Search DOI"), {
+    fireEvent.change(screen.getByPlaceholderText("Enter a DOI"), {
       target: { value: "10.1234/example" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Title")).toHaveValue("Found reference");
+      expect(screen.getByPlaceholderText("Enter title")).toHaveValue("Found reference");
     });
     expect(onSearch).toHaveBeenCalledWith("10.1234/example");
     expect(onSearchResult).toHaveBeenCalledWith({ title: "Found reference" });
@@ -212,7 +173,7 @@ describe("FormAllInOne search mode", () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText("Search DOI"), {
+    fireEvent.change(screen.getByPlaceholderText("Enter a DOI"), {
       target: { value: "10.1234/missing" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));

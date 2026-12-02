@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 import { useState } from "react";
 import {
-  createInitialDataSnapshot,
+  createInitialSubformItem,
   deepestEqual,
   getValueAtPath,
   isRecord,
@@ -42,10 +42,12 @@ export function useSubformDrawer(
       const items = Array.isArray(currentValue) ? currentValue : [];
       const isNew = itemIndex === undefined;
       const item = isNew
-        ? createInitialDataSnapshot({ fields: field.fields })
+        ? createInitialSubformItem(field)
         : items[itemIndex];
 
-      setDraft(setValueAtPath(formData, path, isNew ? [...items, item] : items));
+      setDraft(
+        setValueAtPath(formData, path, isNew ? [...items, item] : items),
+      );
       setState({
         field,
         path,
@@ -56,7 +58,7 @@ export function useSubformDrawer(
     } else {
       const isNew = !isRecord(currentValue);
       const item = isNew
-        ? createInitialDataSnapshot({ fields: field.fields })
+        ? createInitialSubformItem(field)
         : currentValue;
 
       setDraft(setValueAtPath(formData, path, item));

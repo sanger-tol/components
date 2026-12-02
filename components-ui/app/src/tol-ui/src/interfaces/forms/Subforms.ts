@@ -13,6 +13,14 @@ import type {
   TFormValuePath,
 } from "../..";
 
+/** Indentifies records independently of their editible values. */
+export interface IFormItemIdentity {
+  /** Property containing the persistent record ID. */
+  idField: string;
+  /** Property containing the stable, UI-only key. Must differ from idField. */
+  keyField: string;
+}
+
 /** Configures a nested object form, or a repeatable form for an array of objects. */
 export interface ISubformField extends Omit<
   IFormComponent,
@@ -41,6 +49,10 @@ export interface ISubformField extends Omit<
     /** In auto mode, use a drawer when the nested form exceeds this field count. */
     drawerThreshold?: number;
   };
+  /** Enables stable identity for items in this subform. */
+  identity?: IFormItemIdentity;
+  /** Relationships that must be cleared before an item can be removed. */
+  referencedBy?: IFormItemReference[];
 }
 
 /** State required to edit one repeatable subform item in a drawer. */
@@ -93,4 +105,14 @@ export interface ISubformDrawer {
   save: () => void;
   /** Drops the draft. */
   discard: () => void;
+}
+
+/** Describes items that can reference a subform item. */
+export interface IFormItemReference {
+  /** Path from the form root to the referencing item. */
+  path: string[];
+  /** Property containing an array of reference UI keys. */
+  valueField: string;
+  /** Explanation shown when a reference blocks a removal. */
+  message: string;
 }
