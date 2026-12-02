@@ -84,7 +84,10 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
     initialData,
     fluid = true,
     model,
+    onSubmit,
     onValidate,
+    onFormDataChange,
+    onUnsavedChanges,
     searchConfig,
     validationRef
   } = props;
@@ -99,11 +102,11 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
   const [formId, _] = useState<any>(() => crypto.randomUUID());
   const hasUnsavedChanges = useRef(false);
   const initialSnapshotRef = useRef<Record<string, any>>({});
-  const onUnsavedChangesRef = useRef(props.onUnsavedChanges);
+  const onUnsavedChangesRef = useRef(onUnsavedChanges);
 
   const formRef = useRef<any>(null);
   const defaultModel = Schema.Model({});
-  onUnsavedChangesRef.current = props.onUnsavedChanges;
+  onUnsavedChangesRef.current = onUnsavedChanges;
 
   useEffect(() => {
     const nextSnapshot = createInitialDataSnapshot(formConfig, initialData);
@@ -115,8 +118,8 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
   }, [formConfig, initialData]);
 
   useEffect(() => {
-    props.onFormDataChange?.(formData);
-  }, [formData, props.onFormDataChange]);
+    onFormDataChange?.(formData);
+  }, [formData, onFormDataChange]);
 
   useEffect(() => {
     if (!validationRef) return;
@@ -462,7 +465,7 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
         onCheck={setFormErrors}
         onSubmit={(_formValue: any, event?: React.FormEvent) => {
           event?.preventDefault();
-          validateForm(formRef, formData, props.onSubmit);
+          validateForm(formRef, formData, onSubmit);
           setModifiedFields({});
         }}
         model={model || defaultModel}
@@ -598,11 +601,11 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
                     }
 
                     let isValid = true;
-                    if (onValidate || props.onSubmit) {
+                    if (onValidate || onSubmit) {
                       isValid = validateForm(
                         formRef,
                         formData,
-                        props.onSubmit,
+                        onSubmit,
                       );
                       if (onValidate) {
                         onValidate(isValid);
