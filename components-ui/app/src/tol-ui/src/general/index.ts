@@ -46,3 +46,4 @@ export * from "./VideoPlayer";
 export * from "./RemotePlateSingle";
 export * from "./ProfileAvatar";
 export * from "./AutosaveStatus";
+export * from "./BooleanStatus";
