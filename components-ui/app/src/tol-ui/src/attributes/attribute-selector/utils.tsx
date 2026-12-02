@@ -407,6 +407,15 @@ export function handleProvenanceEntryKeyDownEvent(
   focusCheckboxInProvenanceEntry(event.currentTarget, provenance);
 };
 
+/**
+ * Fetches available runtime field functions and converts them from IDataObject format to
+ * IRuntimeFieldFunction[] format
+ *
+ * @param configDataSource - Data source used to retrieve runtime field
+ * function definitions.
+ * @returns Runtime field functions with numeric IDs and camel-cased parameter
+ * metadata. Returns an empty array if the request fails.
+ */
 export async function fetchCustomFieldFunctions(configDataSource: ListGetter): Promise<IRuntimeFieldFunction[]> {
   return await configDataSource.getList({ objectType: "runtime_field_function" })
     .then((result: TDataObjectListOrNull) => {
@@ -450,6 +459,16 @@ export async function fetchCustomFieldFunctions(configDataSource: ListGetter): P
     });
 }
 
+/**
+ * Converts a Python type name into the corresponding form field configuration
+ * and RSuite validation schema used by custom fields.
+ *
+ * @param pythonType - The Python type name to convert, such as `int`, `str`,
+ * `Literal[...]`, `FieldName`, or `list[FieldName]`.
+ * @returns A tuple containing the unnamed form field configuration and its
+ * validation schema.
+ * @throws Error when the Python type is not supported.
+ */
 export function convertCustomFieldPythonTypeToFormField(
   pythonType: string
 ): [Omit<TFormField, "name">, TFormSchemaType] {
