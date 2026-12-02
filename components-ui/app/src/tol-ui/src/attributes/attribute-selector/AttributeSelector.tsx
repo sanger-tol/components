@@ -16,7 +16,6 @@ import {
   updateProvenanceFields
 } from ".";
 import {
-  AttributeSelectorTabs,
   extractProvenancesForAttribute,
   filterAttributes,
   getAllAttributeData,
@@ -29,6 +28,9 @@ import {
   PROVENANCE_IN_FIELD_REGEX_GLOBAL,
   SourceTag,
   useAuth,
+  Tabs,
+  AdvancedSearchTab,
+  MyFieldsTab,
 } from "../..";
 import type {
   IAllowedCardinality,
@@ -135,7 +137,7 @@ export function AttributeSelector(props: PAttributeSelector) {
     }
   }, [attribute, entityMeta, objectType, setAttributeMeta]);
 
-  const RenderMenuItem = (l: any, index: number) => {
+  const renderMenuItem = (l: any, index: number) => {
     const label = l.props?.children || l;
     const metaData = getFlattenedMetaData(entityMeta, objectType, label) as IAttributeDescriptor;
     const sourceOrder = typeof metaData["source_order"] == "string"
@@ -167,7 +169,7 @@ export function AttributeSelector(props: PAttributeSelector) {
     );
   };
 
-  const RenderSelectedValue = (value: string) => {
+  const renderSelectedValue = (value: string) => {
     const metaData = getFlattenedMetaData(entityMeta, objectType, value) as IAttributeDescriptor;
     const provenance = value.match(PROVENANCE_IN_FIELD_REGEX)?.[1];
     const displayName =
@@ -183,6 +185,48 @@ export function AttributeSelector(props: PAttributeSelector) {
       </span>
     );
   };
+
+  const renderTabs = (menu: React.JSX.Element) => (
+    <div className="tol-attribute-selector__tabs">
+      <Tabs defaultActiveKey="all">
+        <Tabs.Tab eventKey="all" title="All">
+          {menu}
+        </Tabs.Tab>
+        {advanceTab && (
+          <Tabs.Tab eventKey="advanced" title="Advanced Search">
+            <AdvancedSearchTab
+              dataSource={dataSource}
+              objectType={objectType}
+              setAttributes={
+                setAttributes as React.Dispatch<React.SetStateAction<string[]>>
+              }
+            />
+          </Tabs.Tab>
+        )}
+        {showMyFieldsTab && user?.id && (
+          <Tabs.Tab eventKey="myFields" title="My Fields">
+            <MyFieldsTab
+              objectType={objectType}
+              dataSource={dataSource}
+              userId={user.id}
+              value={attribute}
+              onNestedOverlayChange={handleNestedOverlayChange}
+              onChange={(newAttributes) => {
+                handleSetAttributes(
+                  newAttributes,
+                  maxSelections!,
+                  setAttributes,
+                  entityMeta,
+                  objectType,
+                  setAttributeMeta
+                );
+              }}
+            />
+          </Tabs.Tab>
+        )}
+      </Tabs>
+    </div>
+  );
 
   if (loading) return <></>;
 
@@ -228,30 +272,12 @@ export function AttributeSelector(props: PAttributeSelector) {
             setAttributeMeta
           );
         }}
-        renderMenuItem={(l: any, index: number) => RenderMenuItem(l, index)}
-        renderMenu={
-          advanceTab || showMyFieldsTab ? (menu) =>
-            <AttributeSelectorTabs
-              allTabContents={menu}
-              showAdvancedSearchTab={advanceTab}
-              showMyFieldsTab={showMyFieldsTab}
-              objectType={objectType}
-              dataSource={dataSource}
-              attributes={attribute}
-              setAttributes={setAttributes}
-              userId={user?.id}
-              handleNestedOverlayChange={handleNestedOverlayChange}
-              handleSetAttributes={handleSetAttributes}
-              maxSelections={maxSelections}
-              entityMeta={entityMeta}
-              setAttributeMeta={setAttributeMeta}
-            />
-          : undefined
-        }
+        renderMenuItem={(l: any, index: number) => renderMenuItem(l, index)}
+        renderMenu={advanceTab || showMyFieldsTab ? renderTabs : undefined}
         renderValue={(values: string[]) => {
           return renderTotalSelectedItems(
             values,
-            RenderSelectedValue,
+            renderSelectedValue,
             populatedFieldType,
             additionalPopulatedFieldData,
             numPopulatedFields
