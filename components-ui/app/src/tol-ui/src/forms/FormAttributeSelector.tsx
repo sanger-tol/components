@@ -31,8 +31,6 @@ export interface PFormAttributeSelector
 }
 
 /**
- * @autodoc
- *
  * Wraps AttributeSelector in a form group with a label, optional help text, and
  * validation errors. It maps the controlled value and onChange props to the
  * selector's attribute and setAttributes props, forwarding its other options.
