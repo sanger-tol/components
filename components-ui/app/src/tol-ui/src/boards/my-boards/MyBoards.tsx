@@ -63,10 +63,10 @@ export function MyBoards(props: PBoard) {
 
   const fetchBoardDetails = async () => {
     const user = getUserFromLocalStorage();
-    const userId = user?.id;
-    if (userId) {
+    const userOidcId = user?.oidc_id;
+    if (userOidcId) {
       setLoading(true);
-      await getBoardDetails(boardDataSource, userId, setErrorMessage, id)
+      await getBoardDetails(boardDataSource, userOidcId, setErrorMessage, id)
         .then((data) => {
           setBoardDetails(data ?? []);
         })

@@ -45,7 +45,7 @@ export function isBoardInNavConfig(
 
 export async function getBoardDetails(
   boardDataSource: TsDataSource,
-  userId: string,
+  userOidcId: string,
   setErrorMessage: any,
   webAppId: string,
 ) {
@@ -58,7 +58,7 @@ export async function getBoardDetails(
       objectType: BOARD_ENTITIES.ENTITIES.BOARD,
       filter: {
         and_: {
-          user_id: { eq: { value: userId } },
+          "user.oidc_id": { eq: { value: userOidcId } },
           ...webAppFilter,
         },
       },
