@@ -20,6 +20,7 @@ export interface PAutoComplete extends TFormAutoCompleteField {
   displayFields?: object;
   displayFieldsTitle?: boolean;
   loading?: boolean;
+  onSelect?: (value: string) => void;
   errorText?: string;
 }
 
@@ -34,6 +35,7 @@ export function AutoComplete(props: PAutoComplete) {
     loading,
     readOnly,
     placeholder,
+    onSelect,
   } = props;
 
   return (
@@ -44,6 +46,7 @@ export function AutoComplete(props: PAutoComplete) {
         placeholder={placeholder}
         disabled={readOnly}
         onChange={onChange}
+        onSelect={onSelect}
         onKeyDown={(e) => e.stopPropagation()}
         renderMenu={(menu: any) => {
           if (loading === true) {

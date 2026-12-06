@@ -6,6 +6,34 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `6.6.0`
+
+24-11-26
+
+- Final adaptations for cards & other small changes
+
+## tol-ui `6.5.0`
+
+17-11-26
+
+- Adding ability to have extra elements render on the RemoteAutoComplete
+
+## tol-ui `6.4.0`
+
+12-11-26
+
+- Deal with incoming filter controls on dates and multiselect (e.g. negate)
+- Field level options adaptation
+- Point TOL_DS and CORE_CONFIG_DS at Quasar
+
+## tol-ui `6.3.1`
+
+09-11-26
+
+- Add custom options to config drawers
+- Add component wide options to Board Cards
+- Correct filter pass through on boards
+
 ## tol-ui `6.3.0`
 
 29-10-26

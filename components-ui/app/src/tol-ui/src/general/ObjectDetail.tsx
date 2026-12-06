@@ -5,20 +5,20 @@ SPDX-License-Identifier: MIT
 */
 
 import { ComponentBase, getField } from "..";
-import type { IComponentData } from "..";
+import type { IComponentData, TCardKeyType } from "..";
 
 
 /** Specific options for the `ObjectDetail` component. */
 export interface PObjectDetailOptions {
-  /** Whether to display field keys alongside their values. Defaults to true. */
-  showKeys?: boolean;
+  /** How to display field keys alongside their values. Defaults to "standard". */
+  keyType?: TCardKeyType;
 }
 
 /** Props for the `ObjectDetail` component including base component data. */
 export interface PObjectDetail extends PObjectDetailOptions, IComponentData {}
 
 export function ObjectDetail(props: PObjectDetail) {
-  const { fields, data = {}, classNames = [], showKeys = true, ...rest } = props;
+  const { fields, data = {}, classNames = [], keyType = "standard", ...rest } = props;
 
   const activeFields = fields?.order?.active ?? [];
   const hasPositions = activeFields.some((attribute) => {
@@ -36,9 +36,17 @@ export function ObjectDetail(props: PObjectDetail) {
 
   const renderField = (attribute: string) => {
     const field = fields ? getField(fields, attribute) : undefined;
+    const key = field?.rename ?? attribute;
+    // A field-specific key type takes precedence; otherwise inherit the component-wide setting.
+    const fieldKeyType = field && "keyType" in field ? field.keyType ?? keyType : keyType;
     return (
-      <div key={attribute} className="tol-object-detail-field">
-        {showKeys && <strong>{field?.rename ?? attribute}:</strong>}
+      <div
+        key={attribute}
+        className={`tol-object-detail-field${fieldKeyType === "heading" ? " tol-object-detail-field--heading" : ""}`}
+      >
+        {fieldKeyType !== "none" && (
+          <strong>{key}{fieldKeyType === "standard" ? ":" : ""}</strong>
+        )}
         {data[attribute]}
       </div>
     );
