@@ -27,6 +27,9 @@ export const PRE_DEFINED_FORM_TYPES = {
 export const UNABLE_TO_CHECK =
   "Unable to check references. Removal is blocked.";
 
+/** Label shown for a form option whose label fields are all empty. */
+export const FORM_OPTION_EMPTY_LABEL = "Untitled";
+
 /** The default number of subform fields at which the drawer presentation is used. */
 export const DEFAULT_DRAWER_THRESHOLD_LIMIT = 5;
 
