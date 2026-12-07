@@ -49,6 +49,8 @@ import {
   UserProfile,
   IUserProfileAdditionalConfigs,
   AppContextProvider,
+  setUpAllowedDataspaces,
+  setUpDefaultDataspace,
   PFooter,
   IMobileOptions,
   IUserProfileFunctions,
@@ -149,6 +151,8 @@ export function SmartApp(props: PSmartApp) {
   const [fetchedNavigation, setFetchedNavigation] = useState<TNavConfig>();
   const [fetchedProfileNavigation, setFetchedProfileNavigation] =
     useState<TNavConfig>();
+  const [defaultDataspace, setDefaultDataspace] = useState<TsDataSource | undefined>();
+  const [allowedDataspaces, setAllowedDataspaces] = useState<TsDataSource[] | undefined>();
 
   const [queryClient] = useState(() => new QueryClient());
   const [assistantLauncherHost, setAssistantLauncherHost] = useState<HTMLDivElement | null>(null);
@@ -174,17 +178,27 @@ export function SmartApp(props: PSmartApp) {
     // If no id provided, skip fetching and just use local config
     if (!id) {
       setTimeout(() => setGlobalLoading(false), 100);
-      return;
+      throw Error("No web app ID provided");
     }
 
     configDataSource
       .getOne({
         objectType: WEB_APP,
         id,
+        requestedFields: [
+          "navigation",
+          "profile_navigation",
+          "default_data_source_instance.id",
+          "default_data_source_instance.ui_api_details",
+          "web_app_data_source_instances.data_source_instance.id",
+          "web_app_data_source_instances.data_source_instance.ui_api_details",
+        ],
       })
-      .then((obj: TDataObjectOrNull) => {
+      .then(async (obj: TDataObjectOrNull) => {
         setFetchedNavigation(obj?.navigation);
         setFetchedProfileNavigation(obj?.profile_navigation);
+        setDefaultDataspace(setUpDefaultDataspace(obj));
+        setAllowedDataspaces(await setUpAllowedDataspaces(obj, configDataSource));
 
         // If nav not found the object will be null
         if (!obj) {
@@ -280,7 +294,12 @@ export function SmartApp(props: PSmartApp) {
   );
 
   return (
-    <AppContextProvider id={id} navConfig={navigation}>
+    <AppContextProvider
+      id={id}
+      navConfig={navigation}
+      defaultDataspace={defaultDataspace}
+      allowedDataspaces={allowedDataspaces}
+    >
       <div id="tol-smart-app-background">
       <QueryClientProvider client={queryClient}>
         <AuthProvider

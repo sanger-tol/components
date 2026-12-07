@@ -11,7 +11,6 @@ import {
   Button,
   BUTTONS,
   defineBoardEntityInParent,
-  getPublishedDataspaces,
   Modal,
   normaliseCaps,
   PopUpMessage,
@@ -20,6 +19,7 @@ import {
   RequiredAsterisk,
   SingleSelect,
   TsDataSource,
+  useApp,
 } from "../..";
 import type {
   IView,
@@ -37,11 +37,12 @@ export interface PZoneCreationModal extends PBoard {
 
 export function ZoneCreationModal(props: PZoneCreationModal) {
   const { open, setOpen, view, setView, boardDataSource } = props;
+  const { defaultDataspace, allowedDataspaces } = useApp();
 
-  const [dataSourceInstancesLoading, setDataSourceInstancesLoading] =
-    useState(true);
-  const [dataSourceInstanceList, setDataSourceInstanceList] =
-    useState<TLabelAndValueData>([]);
+  const dataSourceInstanceList: TLabelAndValueData = (allowedDataspaces ?? []).flatMap((dataspace) => {
+    const id = dataspace.getDataSourceInstanceId();
+    return id ? [{ label: normaliseCaps(id), value: id }] : [];
+  });
   const [dataSourceInstance, setDataSourceInstance] = useState<string>("");
   const [dataspace, setDataspace] = useState<TsDataSource>();
   const [objectTypesLoading, setObjectTypesLoading] = useState(false);
@@ -52,49 +53,27 @@ export function ZoneCreationModal(props: PZoneCreationModal) {
 
   useEffect(() => {
     if (open) {
-      getPublishedDataspaces(boardDataSource)
-        .then((dataObjects) => {
-          if (dataObjects) {
-            const dsiList = dataObjects.map((dsi) => {
-              return {
-                label: normaliseCaps(dsi!.id),
-                value: dsi!.id,
-                ui_api_details: dsi!.ui_api_details,
-              };
-            });
-            setDataSourceInstanceList(dsiList);
-            // TODO FUTURE: new solution for pre-selecting tol data
-            if (dsiList.map((dsi) => dsi.value).includes("tol_production")) {
-              setDataSourceInstance("tol_production");
-            } else {
-              setDataSourceInstance(dsiList[0].value);
-            }
-          }
-        })
-        .finally(() => {
-          setDataSourceInstancesLoading(false);
-        });
+      const preferredId = defaultDataspace?.getDataSourceInstanceId() ?? "tol_production";
+      setDataSourceInstance(
+        dataSourceInstanceList.some((item) => item.value === preferredId)
+          ? preferredId
+          : String(dataSourceInstanceList[0]?.value ?? ""),
+      );
     } else {
       reset();
     }
-  }, [open]);
+  }, [open, defaultDataspace, allowedDataspaces]);
 
   // update the dataspace meta when the instance id changes
   useEffect(() => {
     if (dataSourceInstance) {
-      const apiDetails = dataSourceInstanceList.find(
-        (dsi) => dsi.value === dataSourceInstance,
-      )?.ui_api_details;
-      setDataspace(
-        new TsDataSource({
-          ...apiDetails,
-          dataSourceInstanceId: dataSourceInstance,
-        }),
-      );
+      setDataspace(allowedDataspaces?.find(
+        (dataspace) => dataspace.getDataSourceInstanceId() === dataSourceInstance,
+      ));
     } else {
       setDataspace(undefined);
     }
-  }, [dataSourceInstance]);
+  }, [dataSourceInstance, allowedDataspaces]);
 
   useEffect(() => {
     if (dataspace) {
@@ -193,7 +172,6 @@ export function ZoneCreationModal(props: PZoneCreationModal) {
         placeholder="Dataspace"
         value={dataSourceInstance}
         onChange={setDataSourceInstance}
-        loading={dataSourceInstancesLoading}
         testid="dataspace-picker"
       />
       <br />
