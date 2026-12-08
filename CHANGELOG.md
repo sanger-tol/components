@@ -6,6 +6,12 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `6.7.0`
+
+08-12-26
+
+- Changed LOCAL_API_DATA_PATH to DATASPACE
+
 ## tol-ui `6.6.0`
 
 24-11-26

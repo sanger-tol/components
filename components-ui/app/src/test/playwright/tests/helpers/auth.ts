@@ -11,37 +11,38 @@ import { getKeycloakToken } from '.';
 
 async function getRoleId(roleName: string) {
   try {
-    const result = await sql.unsafe(`
-      SELECT id FROM role WHERE name = '${roleName}'
-    `);
+    const result = await sql`
+      SELECT id FROM role WHERE name = ${roleName}
+    `;
     return result[0].id;
   } catch (error) {
     throw new Error(`Failed to fetch role ID for role name "${roleName}": ${error}`);
   }
 }
 
-async function createRoleBindingQuery(userId: number, roleNames: string[]) {
-  for (const roleName of roleNames) {
-    const roleId = await getRoleId(roleName);
-    return (`
-      INSERT INTO role_binding (id, user_id, role_id)
-      VALUES (${randomInt()}, ${userId}, ${roleId})
-    `);
-  }
-}
-
 async function insertAuthToDB(userId: number, token: string, orcidId: string, roles?: string[]) {
-  const roleBindingInserts = await createRoleBindingQuery(userId, roles ?? ["tol"]);
+  const roleIds = await Promise.all(
+    (roles ?? ["tol"]).map((roleName) => getRoleId(roleName))
+  );
 
-  await sql.unsafe(`
-    INSERT INTO "user" (id, oidc_id, name, email, workplace)
-    VALUES (${userId}, '${orcidId}', 'Test User', '${userId}@example.com', 'Test Workplace');
+  await sql.begin(async (sql) => {
+    await sql`
+      INSERT INTO "user" (id, oidc_id, name, email, workplace)
+      VALUES (${userId}, ${orcidId}, 'Test User', ${`${userId}@example.com`}, 'Test Workplace')
+    `;
 
-    ${roleBindingInserts};
+    for (const roleId of roleIds) {
+      await sql`
+        INSERT INTO role_binding (id, user_id, role_id)
+        VALUES (${randomInt()}, ${userId}, ${roleId})
+      `;
+    }
 
-    INSERT INTO "token"
-    VALUES (${randomInt()}, '${token}', NOW(), NOW() + INTERVAL '1 YEAR', ${userId});
-  `).simple();
+    await sql`
+      INSERT INTO "token"
+      VALUES (${randomInt()}, ${token}, NOW(), NOW() + INTERVAL '1 YEAR', ${userId})
+    `;
+  });
 };
 
 /**
@@ -52,7 +53,7 @@ async function insertAuthToDB(userId: number, token: string, orcidId: string, ro
  */
 export async function setAuth(page: Page, roles?: string[]) {
   const userID = randomInt();
-  const token = await getKeycloakToken(page);
+  const token = await getKeycloakToken(page.request);
   const orcidID = `https://orcid.org/${crypto.randomUUID()}`;
   const name = "Test User";
   const email = `${userID}@example.com`;

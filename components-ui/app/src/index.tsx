@@ -8,11 +8,9 @@ import { createRoot } from "react-dom/client";
 import reportWebVitals from "./reportWebVitals";
 import "./scss/styling.scss";
 import {
-  API_PATHS,
+  LOCAL_DS,
   generateAutoDocNavigation,
-  PAGE_ACCESS,
   SmartApp,
-  TsDataSource
 } from "./tol-ui/src";
 import {
   Home,
@@ -36,11 +34,6 @@ const pageElements = {
   ...autoDocPageElements,
 };
 
-const CONFIG_DS = new TsDataSource({
-  apiPath: API_PATHS.API_PATH,
-  apiDataPath: API_PATHS.BOARDS,
-});
-
 const root = createRoot(document.getElementById('root')!);
 root.render(
   <SmartApp
@@ -48,7 +41,7 @@ root.render(
     configurableBoards
     brand="Components"
     pageElements={pageElements}
-    configDataSource={CONFIG_DS}
+    configDataSource={LOCAL_DS}
   />
 );
 
