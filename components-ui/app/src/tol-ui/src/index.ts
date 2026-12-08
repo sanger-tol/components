@@ -26,6 +26,7 @@ import { fab } from "@fortawesome/free-brands-svg-icons";
 library.add(fas, fab);
 
 export * from "./ai-assistant";
+export * from "./assets";
 export * from "./app";
 export * from "./attributes";
 export * from "./autodoc";

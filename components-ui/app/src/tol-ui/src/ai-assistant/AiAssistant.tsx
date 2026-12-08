@@ -6,14 +6,17 @@ SPDX-License-Identifier: MIT
 
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import aiAssistantIcon from "../images/ai-assistant.svg";
-import { AI_ASSISTANT_NAME } from "../constants/ai.constants";
-import { Icon } from "../general/Icon";
-import { Placeholder } from "../general/Placeholder";
-import { useOnResize } from "../hooks/useOnResize";
-import type { PAiAssistant } from "../interfaces/AiAssistant";
-import { Drawer } from "../overlays/Drawer";
-import { readSessionItem, writeSessionItem } from "./utils";
+import {
+  aiAssistantIcon,
+  AI_ASSISTANT_NAME,
+  Drawer,
+  Icon,
+  Placeholder,
+  readSessionItem,
+  useOnResize,
+  writeSessionItem,
+  type PAiAssistant,
+} from "..";
 
 const AssistantThread = lazy(() =>
   import("./AssistantThread").then(({ AssistantThread }) => ({ default: AssistantThread })),
@@ -83,6 +86,14 @@ export function AiAssistant(props: PAiAssistant) {
     setAssistantOpen(!open);
   };
 
+  const minusButton = {
+    icon: "minus",
+    type: "warning",
+    outline: true,
+    wrapperClassName: "tol-ai-drawer-close",
+    "aria-label": `Minimize ${AI_ASSISTANT_NAME} chat`,
+  };
+
   return (
     <>
       {launcherHost &&
@@ -110,13 +121,7 @@ export function AiAssistant(props: PAiAssistant) {
         autoFocus={isMobile}
         enforceFocus={isMobile}
         showFooter={false}
-        closeButtonProps={{
-          icon: "minus",
-          type: "warning",
-          outline: true,
-          wrapperClassName: "tol-ai-drawer-close",
-          "aria-label": `Minimize ${AI_ASSISTANT_NAME} chat`,
-        }}
+        closeButtonProps={minusButton}
       >
         {started && (
           <Suspense fallback={
