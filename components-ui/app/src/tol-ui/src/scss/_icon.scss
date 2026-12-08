@@ -19,6 +19,15 @@ button.tol-icon {
   }
 }
 
+.tol-icon-svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  mask: center / contain no-repeat;
+  -webkit-mask: center / contain no-repeat;
+}
+
 kbd {
   padding: 0.1rem 0.35rem;
   border: var(--tol-border-grey);

@@ -6,7 +6,9 @@ SPDX-License-Identifier: MIT
 
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "../buttons/Button";
+import aiAssistantIcon from "../images/ai-assistant.svg";
+import { AI_ASSISTANT_NAME } from "../constants/ai.constants";
+import { Icon } from "../general/Icon";
 import { Placeholder } from "../general/Placeholder";
 import { useOnResize } from "../hooks/useOnResize";
 import type { PAiAssistant } from "../interfaces/AiAssistant";
@@ -83,20 +85,25 @@ export function AiAssistant(props: PAiAssistant) {
 
   return (
     <>
-      {launcherHost && createPortal(<Button
-        ref={launcher}
-        icon="robot"
-        text="Naut (Beta)"
-        type="primary"
-        aria-controls="tol-ai-panel"
-        aria-expanded={open}
-        onClick={toggleAssistant}
-      />, launcherHost)}
+      {launcherHost &&
+        createPortal(
+          <Icon
+            svg={aiAssistantIcon}
+            size="2xl"
+            buttonRef={launcher}
+            onClick={toggleAssistant}
+            aria-label={`${AI_ASSISTANT_NAME} assistant (Beta)`}
+            aria-controls="tol-ai-panel"
+            aria-expanded={open}
+          />,
+          launcherHost
+        )
+      }
       <Drawer
         id="tol-ai-panel"
         open={open}
         setOpen={setAssistantOpen}
-        title="Your AI Assistant - Naut"
+        title={`Your AI Assistant - ${AI_ASSISTANT_NAME} (Beta)`}
         className={`tol-ai-drawer${open ? " tol-ai-drawer-open" : ""}`}
         size="md"
         backdrop={isMobile}
@@ -108,12 +115,12 @@ export function AiAssistant(props: PAiAssistant) {
           type: "warning",
           outline: true,
           wrapperClassName: "tol-ai-drawer-close",
-          "aria-label": "Minimize Naut chat",
+          "aria-label": `Minimize ${AI_ASSISTANT_NAME} chat`,
         }}
       >
         {started && (
           <Suspense fallback={
-            <div className="tol-ai-history" role="status" aria-label="Loading Naut chat">
+            <div className="tol-ai-history" role="status" aria-label={`Loading ${AI_ASSISTANT_NAME} chat`}>
               <Placeholder clear loader />
             </div>
           }>

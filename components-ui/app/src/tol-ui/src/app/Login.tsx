@@ -14,16 +14,21 @@ import {
   getReturnUrlFromLocalStorage,
   setReturnUrlFromLocalStorage,
   tokenHasExpired,
+  Button,
 } from "..";
+import type { PButton } from "..";
 
 
-interface Props {
-  buttonIcon: any;
+export interface PLogin {
+  /** Optional button properties to override the default login button. */
+  button?: PButton;
+  /** Destination to return to after authentication. */
   returnUrl?: string;
 }
 
-export function Login(props: Props) {
-  const { buttonIcon, returnUrl } = props;
+/** The Login component renders a login button and handles the authentication flow. */
+export function Login(props: PLogin) {
+  const { button, returnUrl } = props;
   const { setToken, setUser } = useAuth();
 
   useEffect(() => {
@@ -45,7 +50,7 @@ export function Login(props: Props) {
 }, []);
 
   return tokenHasExpired() ? (
-    buttonIcon(login)
+    <Button text="Login" icon="right-to-bracket" type="primary" {...button} onClick={login} />
   ) : (
     <Redirect to={getReturnUrlFromLocalStorage() || "/"} />
   );

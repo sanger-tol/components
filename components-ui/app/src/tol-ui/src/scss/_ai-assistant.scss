@@ -1,17 +1,9 @@
 /* SPDX-FileCopyrightText: 2026 Genome Research Ltd.
  * SPDX-License-Identifier: MIT */
 
-#tol-smart-app-background {
+:root {
   --tol-ai-width: clamp(20rem, 30vw, 29rem);
   --tol-ai-gap: var(--tol-spacing-sm);
-}
-
-#root:has(.tol-navbar-assistant [aria-expanded="true"]) {
-  background-color: var(--tol-primary-translucent);
-}
-
-:where(#tol-smart-app-background:has(.tol-navbar-assistant [aria-expanded="true"])) {
-  background-color: var(--bs-body-bg);
 }
 
 .tol-ai-drawer.tol-drawer {

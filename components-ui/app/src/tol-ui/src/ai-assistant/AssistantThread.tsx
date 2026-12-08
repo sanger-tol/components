@@ -12,7 +12,7 @@ import {
 } from "@assistant-ui/react";
 import { useEffect, useState } from "react";
 import { Button } from "../buttons/Button";
-import { AI_ASSISTANT_MESSAGES } from "../constants/ai.constants";
+import { AI_ASSISTANT_MESSAGES, AI_ASSISTANT_NAME } from "../constants/ai.constants";
 import type { PAssistantThread } from "../interfaces/AiAssistant";
 import { ChatMessage } from "./ChatMessage";
 import { aiAssistantPreviewAdapter, readChatSession, writeSessionItem } from "./utils";
@@ -61,7 +61,7 @@ export function AssistantThread(props: PAssistantThread) {
         <ComposerPrimitive.Root className="tol-ai-composer">
           <ComposerPrimitive.Input
             className="rs-input"
-            aria-label="Message to Naut"
+            aria-label={`Message to ${AI_ASSISTANT_NAME}`}
             placeholder="Ask a question…"
           />
           <ComposerPrimitive.Send asChild>
