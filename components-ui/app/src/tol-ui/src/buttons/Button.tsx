@@ -4,12 +4,12 @@ SPDX-FileCopyrightText: 2025 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import React, { useEffect, useRef, useState, ReactNode } from "react";
+import React, { useEffect, useRef, useState, ReactNode, AriaAttributes } from "react";
 import { Button as RsButton } from "rsuite";
 import { TolLoader, HoverOverlay, Icon, getButtonWrapperClass } from "..";
 
 
-export interface PButton extends Pick<React.AriaAttributes, "aria-label" | "aria-controls" | "aria-expanded"> {
+export interface PButton extends Pick<AriaAttributes, "aria-label" | "aria-controls" | "aria-expanded"> {
   icon?: string;
   onClick?: (...args: any[]) => void;
   onMouseDown?: (event: React.MouseEvent<HTMLButtonElement>) => void;
