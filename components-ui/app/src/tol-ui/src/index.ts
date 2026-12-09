@@ -78,7 +78,6 @@ export const LOCAL_DS = new TsDataSource({
 });
 export const ACTIONS_DS = LOCAL_DS;
 export const AI_ASSISTANT_DS = new TsDataSource({
-  url: env.QUASAR_URL ?? "https://quasar.tol.sanger.ac.uk",
-  apiPath: env.QUASAR_API_PATH ?? "/api/v1",
+  ...env.QUASAR_BASE,
   apiDataPath: "/assistant",
 });

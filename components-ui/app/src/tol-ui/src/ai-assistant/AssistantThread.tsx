@@ -17,6 +17,7 @@ import {
   AI_ASSISTANT_NAME,
   aiAssistantAdapter,
   Button,
+  BUTTONS,
   ChatMessage,
   readChatSession,
   writeSessionItem,
@@ -75,8 +76,8 @@ export function AssistantThread(props: PAssistantThread) {
   }, [runtime, saved, sessionKey]);
 
   const addButton: PButton = {
+    ...BUTTONS.ADD,
     onClick: startNewChat,
-    icon: "plus",
     tooltip: "Creates a new session",
     testid: "new-chat-button",
     "aria-controls": "tol-ai-thread",

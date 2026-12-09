@@ -41,10 +41,10 @@ export function AiAssistant(props: PAiAssistant) {
   const { user } = useAuth();
   const { adapter, launcherHost, sessionKey } = props;
   const openKey = `${sessionKey}:open`;
-  const [open, setOpen] = useState(() => readSessionItem(openKey) === "true");
-  const [started, setStarted] = useState(open);
+  const [open, setOpen] = useState<boolean>(() => readSessionItem(openKey) === "true");
+  const [started, setStarted] = useState<boolean>(open);
   const [closing, setClosing] = useState<boolean>(false);
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 767);
+  const [isMobile, setIsMobile] = useState<boolean>(() => window.innerWidth <= 767);
 
   const launcher = useRef<HTMLButtonElement>(null);
   const viewport = useRef<Element | null>(null);
