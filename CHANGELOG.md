@@ -8,6 +8,8 @@ SPDX-License-Identifier: MIT
 
 ## tol-ui `6.7.0`
 
+09-12-2026
+
 - `subforms` component
 - `form drawer` component
 - `keyword` form component
@@ -20,6 +22,7 @@ SPDX-License-Identifier: MIT
 - Added new props to allow 'required' to be shown instead of `RequiredAsterisk`
 - Added 'read-only', 'required', 'recommended' tags to form fields
 - Fixed some styling issues with forms
+- Changed LOCAL_API_DATA_PATH to DATASPACE
 
 ## tol-ui `6.6.0`
 

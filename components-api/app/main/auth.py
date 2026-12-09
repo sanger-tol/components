@@ -33,7 +33,7 @@ def get_auth_inspector(
     return auth_inspector
 
 
-def get_boards_auth_inspector(
+def get_local_auth_inspector(
     ctx_getter: CtxGetter = default_ctx_getter
 ) -> AuthInspector:
     """
@@ -56,6 +56,11 @@ def get_boards_auth_inspector(
         **kwargs
     ) -> None:
 
+        # Non-admin users can only see their own uploads,
+        # unauthenticated users cannot see uploads at all
+        if object_type == 'upload' and 'admin' not in ctx_getter().roles:
+            return {'user.id': {'eq': {'value': ctx_getter().user_id}}}
+
         if object_type not in board_object_types:
             return
         if method not in write_methods:
@@ -70,37 +75,5 @@ def get_boards_auth_inspector(
             return
 
         return {'user.id': {'eq': {'value': ctx.user_id}}}
-
-    return auth_inspector
-
-
-def get_local_auth_inspector(
-    ctx_getter: CtxGetter = default_ctx_getter
-) -> AuthInspector:
-
-    WRITE_METHODS = (  # noqa N806
-        OperatorMethod.DELETE,
-        OperatorMethod.INSERT,
-        OperatorMethod.UPDATE,
-        OperatorMethod.UPSERT
-    )
-
-    def auth_inspector(
-        object_type: str,
-        method: OperatorMethod,
-        *args,
-        **kwargs
-    ) -> None:
-
-        # Non-admin users can only see their own uploads,
-        # unauthenticated users cannot see uploads at all
-        if object_type == 'upload' and 'admin' not in ctx_getter().roles:
-            return {'user.id': {'eq': {'value': ctx_getter().user_id}}}
-
-        if method not in WRITE_METHODS:
-            return
-
-        if not ctx_getter().authenticated:
-            raise ForbiddenError()
 
     return auth_inspector

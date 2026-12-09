@@ -34,7 +34,6 @@ from tol.status import StatusDataSource
 
 from .auth import (
     get_auth_inspector,
-    get_boards_auth_inspector,
     get_local_auth_inspector
 )
 from .model import Base, MODELS, UserMixin
@@ -168,14 +167,6 @@ def application():
         name='data'
     )
 
-    # Data endpoints
-    blueprint_data_local = data_blueprint(
-        sql_datasource,
-        auth_inspector=get_local_auth_inspector()
-    )
-    app.register_blueprint(blueprint_data_local, name='local',
-                           url_prefix=os.getenv('API_PATH') + '/local')
-
     # status board
     status_ds = StatusDataSource({})
     core_data_object(status_ds)
@@ -201,9 +192,12 @@ def application():
         __mock_prefect_ds(),
         role=None
     )
+    action_blueprint_path = os.getenv('API_PATH') + os.getenv('API_DATA_PATH') \
+        + '/' + os.getenv('DATASPACE') + '/run-action'
+    print(f'Registering actions blueprint at: {action_blueprint_path}')
     app.register_blueprint(
         actions_bp,
-        url_prefix=os.getenv('API_PATH') + '/local/run-action'
+        url_prefix=action_blueprint_path
     )
 
     # pipelines
@@ -219,15 +213,18 @@ def application():
 
     # dashboards
     boards_bp = board_blueprint(sql_datasource)
+    blueprint_path = os.getenv('API_PATH') + os.getenv('API_DATA_PATH') \
+        + '/' + os.getenv('DATASPACE')
+    print(f'Registering boards blueprint at: {blueprint_path}')
     app.register_blueprint(
         boards_bp,
-        url_prefix=os.environ['API_PATH'] + '/boards'
+        url_prefix=blueprint_path
     )
     blueprint_board_data = data_blueprint(sql_datasource,
-                                          auth_inspector=get_boards_auth_inspector())
+                                          auth_inspector=get_local_auth_inspector())
     app.register_blueprint(
         blueprint_board_data,
-        url_prefix=os.getenv('API_PATH') + '/boards'
+        url_prefix=blueprint_path
     )
 
     return app
