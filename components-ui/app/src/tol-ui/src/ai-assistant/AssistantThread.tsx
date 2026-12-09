@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import {
   AI_ASSISTANT_MESSAGES,
   AI_ASSISTANT_NAME,
-  aiAssistantPreviewAdapter,
+  aiAssistantAdapter,
   Button,
   ChatMessage,
   readChatSession,
@@ -38,8 +38,8 @@ export interface PAssistantThread {
 export function AssistantThread(props: PAssistantThread) {
   const { adapter, sessionKey } = props;
   const [saved] = useState(() => readChatSession(sessionKey));
-  const welcomeText = adapter ? AI_ASSISTANT_MESSAGES.WELCOME : AI_ASSISTANT_MESSAGES.PREVIEW_WELCOME;
-  const runtime = useLocalRuntime(adapter ?? aiAssistantPreviewAdapter, {
+  const welcomeText = AI_ASSISTANT_MESSAGES.WELCOME
+  const runtime = useLocalRuntime(adapter ?? aiAssistantAdapter, {
     initialMessages: saved?.messages.length ? saved.messages : [{ role: "assistant", content: welcomeText }],
   });
 
