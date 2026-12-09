@@ -28,6 +28,13 @@ export function AssistantThread(props: PAssistantThread) {
     initialMessages: saved?.messages.length ? saved.messages : [{ role: "assistant", content: welcomeText }],
   });
 
+  const startNewChat = () => {
+    runtime.thread.cancelRun();
+    runtime.thread.reset([{ role: "assistant", content: welcomeText }]);
+    runtime.thread.composer.setText("");
+    writeSessionItem(sessionKey, JSON.stringify({ messages: [], draft: "" }));
+  };
+
   useEffect(() => {
     const { thread } = runtime;
     if (saved?.draft) thread.composer.setText(saved.draft);
@@ -63,6 +70,13 @@ export function AssistantThread(props: PAssistantThread) {
             className="rs-input"
             aria-label={`Message to ${AI_ASSISTANT_NAME}`}
             placeholder="Ask a question…"
+          />
+          <Button
+            icon="plus"
+            outline
+            tooltip="New chat"
+            aria-label="New chat"
+            onClick={startNewChat}
           />
           <ComposerPrimitive.Send asChild>
             <Button type="primary" text="Send" icon="paper-plane" />
