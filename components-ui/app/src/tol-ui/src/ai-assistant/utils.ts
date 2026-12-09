@@ -5,34 +5,12 @@ SPDX-License-Identifier: MIT
 */
 
 import type { ChatModelAdapter } from "@assistant-ui/react";
-import { AI_ASSISTANT_MESSAGES } from "../constants/ai.constants";
-import type { IChatSession, IChatText } from "../interfaces/AiAssistant";
-
-/**
- * Reads a value from the current browser tab's session storage.
- * @param key - Storage key to look up.
- * @returns The stored value, or `null` if absent or storage is unavailable.
- */
-export function readSessionItem(key: string): string | null {
-  try {
-    return sessionStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Stores a value for this tab, ignoring storage failures so chat remains usable.
- * @param key - Storage key to update.
- * @param value - Serialized value to retain.
- */
-export function writeSessionItem(key: string, value: string): void {
-  try {
-    sessionStorage.setItem(key, value);
-  } catch {
-    // Chat remains usable in memory if browser storage is unavailable or full.
-  }
-}
+import {
+  AI_ASSISTANT_MESSAGES,
+  AI_ASSISTANT_PREVIEW_TERMS,
+  readSessionItem,
+} from "..";
+import type { IChatSession, IChatText } from "..";
 
 /**
  * Restores a validated snapshot of the conversation and composer.
@@ -63,10 +41,11 @@ export const aiAssistantPreviewAdapter: ChatModelAdapter = {
       .map((part) => part.type === "text" ? part.text : "")
       .join(" ") ?? "";
 
+    const lowerQuestion = question.toLowerCase();
     let text: string = AI_ASSISTANT_MESSAGES.FALLBACK;
-    if (/\b(history|save|saved|private|privacy)\b/i.test(question)) {
+    if (AI_ASSISTANT_PREVIEW_TERMS.HISTORY.some(term => lowerQuestion.includes(term))) {
       text = AI_ASSISTANT_MESSAGES.HISTORY;
-    } else if (/\b(drawer|close|open|chat|use)\b/i.test(question)) {
+    } else if (AI_ASSISTANT_PREVIEW_TERMS.DRAWER.some(term => lowerQuestion.includes(term))) {
       text = AI_ASSISTANT_MESSAGES.DRAWER;
     }
     return { content: [{ type: "text", text }] };

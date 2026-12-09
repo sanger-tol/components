@@ -8,3 +8,4 @@ export * from "./auth";
 export * from "./http";
 export * from "./localStorage";
 export * from "./offline";
+export * from "./sessionStorage";

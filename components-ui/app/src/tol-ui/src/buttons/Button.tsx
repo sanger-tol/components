@@ -4,9 +4,10 @@ SPDX-FileCopyrightText: 2025 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import React, { useEffect, useRef, useState, ReactNode, AriaAttributes } from "react";
+import React, { useEffect, useRef, useState, ReactNode } from "react";
 import { Button as RsButton } from "rsuite";
 import { TolLoader, HoverOverlay, Icon, getButtonWrapperClass } from "..";
+import type { AriaAttributes } from "react";
 
 
 export interface PButton extends Pick<AriaAttributes, "aria-label" | "aria-controls" | "aria-expanded"> {

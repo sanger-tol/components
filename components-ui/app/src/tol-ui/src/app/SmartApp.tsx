@@ -51,7 +51,8 @@ import {
   AppContextProvider,
   PFooter,
   IMobileOptions,
-  IUserProfileFunctions
+  IUserProfileFunctions,
+  AI_ASSISTANT_NAME
 } from "..";
 
 export interface PSmartApp {
@@ -156,7 +157,7 @@ export function SmartApp(props: PSmartApp) {
 
   const [queryClient] = useState(() => new QueryClient());
   const [assistantLauncherHost, setAssistantLauncherHost] = useState<HTMLDivElement | null>(null);
-  const assistantSessionKey = `tol-naut:${JSON.stringify([id, user?.id ?? null])}`;
+  const assistantSessionKey = `tol-${AI_ASSISTANT_NAME}:${JSON.stringify([id, user?.id ?? null])}`;
 
   // Combines the system defaults and incoming config
   const defaultNavigation = mergeNavConfigs(

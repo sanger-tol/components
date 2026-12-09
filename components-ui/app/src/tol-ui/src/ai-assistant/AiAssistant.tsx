@@ -15,12 +15,20 @@ import {
   readSessionItem,
   useOnResize,
   writeSessionItem,
-  type PAiAssistant,
+  BUTTONS,
 } from "..";
+import type { PAssistantThread, PButton } from "..";
 
 const AssistantThread = lazy(() =>
   import("./AssistantThread").then(({ AssistantThread }) => ({ default: AssistantThread })),
 );
+
+
+/** Configuration for the Naut drawer and its navbar launcher. */
+export interface PAiAssistant extends PAssistantThread {
+  /** Navbar slot for the launcher, when navigation is visible. */
+  launcherHost: HTMLDivElement | null;
+}
 
 /**
  * Displays a docked chat on desktop and a modal chat on mobile.
@@ -31,13 +39,12 @@ export function AiAssistant(props: PAiAssistant) {
   const openKey = `${sessionKey}:open`;
   const [open, setOpen] = useState(() => readSessionItem(openKey) === "true");
   const [started, setStarted] = useState(open);
-  const [closing, setClosing] = useState(false);
+  const [closing, setClosing] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 767);
+
   const launcher = useRef<HTMLButtonElement>(null);
   const viewport = useRef<Element | null>(null);
-  if (!viewport.current && typeof document !== "undefined") {
-    viewport.current = document.documentElement;
-  }
-  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth <= 767);
+  if (typeof document !== "undefined") viewport.current = document.documentElement;
 
   useOnResize(viewport, () => setIsMobile(window.innerWidth <= 767), ".tol-smart-app");
 
@@ -86,10 +93,8 @@ export function AiAssistant(props: PAiAssistant) {
     setAssistantOpen(!open);
   };
 
-  const minusButton = {
-    icon: "minus",
-    type: "warning",
-    outline: true,
+  const minusButton: PButton = {
+    ...BUTTONS.MINUS,
     wrapperClassName: "tol-ai-drawer-close",
     "aria-label": `Minimize ${AI_ASSISTANT_NAME} chat`,
   };

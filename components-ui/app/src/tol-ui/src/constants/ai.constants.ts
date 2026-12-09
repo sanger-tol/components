@@ -7,6 +7,12 @@ SPDX-License-Identifier: MIT
 /** Display name of the AI assistant. */
 export const AI_ASSISTANT_NAME = "Naut";
 
+/** Keywords that select local preview replies. */
+export const AI_ASSISTANT_PREVIEW_TERMS = {
+  HISTORY: ["history", "save", "saved", "private", "privacy"],
+  DRAWER: ["drawer", "close", "open", "chat", "use"],
+} as const;
+
 /** Greetings and local preview replies displayed by the assistant. */
 export const AI_ASSISTANT_MESSAGES = {
   WELCOME: `Hey, I’m ${AI_ASSISTANT_NAME}, your AI assistant. What would you like to know?`,

@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 */
 
 import { MessagePrimitive, useAuiState } from "@assistant-ui/react";
-import { AI_ASSISTANT_NAME } from "../constants/ai.constants";
+import { AI_ASSISTANT_NAME } from "..";
 
 /** Displays the sender and contents of a user message or assistant reply. */
 export function ChatMessage() {

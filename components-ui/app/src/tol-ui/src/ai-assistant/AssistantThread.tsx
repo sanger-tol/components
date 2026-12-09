@@ -6,16 +6,31 @@ SPDX-License-Identifier: MIT
 
 import {
   AssistantRuntimeProvider,
+  ChatModelAdapter,
   ComposerPrimitive,
   ThreadPrimitive,
   useLocalRuntime,
 } from "@assistant-ui/react";
 import { useEffect, useState } from "react";
-import { Button, PButton } from "..";
-import { AI_ASSISTANT_MESSAGES, AI_ASSISTANT_NAME } from "../constants/ai.constants";
-import type { PAssistantThread } from "../interfaces/AiAssistant";
-import { ChatMessage } from "./ChatMessage";
-import { aiAssistantPreviewAdapter, readChatSession, writeSessionItem } from "./utils";
+import {
+  AI_ASSISTANT_MESSAGES,
+  AI_ASSISTANT_NAME,
+  aiAssistantPreviewAdapter,
+  Button,
+  ChatMessage,
+  readChatSession,
+  writeSessionItem,
+} from "..";
+import type { PButton } from "..";
+
+
+/** Configuration for a Naut conversation. */
+export interface PAssistantThread {
+  /** Tab storage key scoped to this app and user. */
+  sessionKey: string;
+  /** Chat backend to use instead of the local preview. */
+  adapter?: ChatModelAdapter;
+}
 
 /**
  * The conversation history and message composer.
