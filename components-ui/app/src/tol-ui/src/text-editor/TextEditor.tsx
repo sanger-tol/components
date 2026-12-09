@@ -25,7 +25,11 @@ import {
   MIN_HEIGHT,
   MAX_HEIGHT,
 } from "..";
-import type { TTextEditorButtons, TTextEditorCustomButton } from "..";
+import type {
+  IEditorOptions,
+  TTextEditorButtons,
+  TTextEditorCustomButton,
+} from "..";
 
 export interface PTextEditor {
   /**

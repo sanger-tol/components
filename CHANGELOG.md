@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
-## tol-ui `6.7.0`
+## tol-ui `6.8.0`
 
 09-12-2026
 
@@ -22,6 +22,11 @@ SPDX-License-Identifier: MIT
 - Added new props to allow 'required' to be shown instead of `RequiredAsterisk`
 - Added 'read-only', 'required', 'recommended' tags to form fields
 - Fixed some styling issues with forms
+
+## tol-ui `6.7.0`
+
+08-12-26
+
 - Changed LOCAL_API_DATA_PATH to DATASPACE
 
 ## tol-ui `6.6.0`
