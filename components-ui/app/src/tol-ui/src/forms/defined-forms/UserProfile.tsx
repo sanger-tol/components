@@ -77,6 +77,7 @@ export function UserProfile(props: PUserProfile) {
     formName: PRE_DEFINED_FORM_TYPES.USER_PROFILE,
     dataSource: LOCAL_DS,
     objectType: USER.USER,
+    id: user?.id,
     andFilter: { id: { eq: { value: user?.id } } },
     successMessage: FORM_MESSAGE_TEXT.PROFILE_FORM.UPDATE_SUCCESS,
     errorMessage: FORM_MESSAGE_TEXT.PROFILE_FORM.UPDATE_ERROR,
