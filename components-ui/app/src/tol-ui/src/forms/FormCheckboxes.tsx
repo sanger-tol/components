@@ -46,7 +46,7 @@ export function FormCheckboxes(props: PFormCheckboxes) {
 
   return (
     <div style={{ display: hidden ? "none" : "block" }}>
-      <FormComponentWrapper {...props}>
+      <FormComponentWrapper {...props} value={checkedItems}>
         <CheckboxGroup
           id={id}
           name={`${id}-checkbox-group`}
@@ -61,7 +61,7 @@ export function FormCheckboxes(props: PFormCheckboxes) {
                 indeterminate={indeterminate}
                 name={`checkbox${index}`}
                 defaultChecked={field.defaultChecked}
-                disabled={field.disabled}
+                disabled={props.readOnly || field.disabled}
                 onChange={() => handleCheckboxChange(field.value)}
               >
                 <div className="tol-form-checkboxes-text">

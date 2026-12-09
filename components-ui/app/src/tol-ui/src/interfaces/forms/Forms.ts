@@ -5,6 +5,7 @@ SPDX-License-Identifier: MIT
 */
 
 import React from "react";
+import type { TagInputProps } from "rsuite";
 import type {
   TMessageType,
   PButton,
@@ -16,6 +17,7 @@ import type {
   TFormField,
   TLabelAndValueData,
 } from "../..";
+import type { IEditorOptions } from "../../text-editor/TextEditor";
 
 export interface IWaitingUpload {
   /**
@@ -93,6 +95,10 @@ export interface IFormComponent {
    * Whether the form field is read-only. If true, the user cannot modify the value of the field.
    */
   readOnly?: boolean;
+  /** Marks a field as generated automatically. */
+  automatic?: boolean;
+  /** Shows a Recommended subtitle when the field is editable and not automatic. */
+  recommended?: boolean;
   /**
    * Whether the form field is required. If true, the user must provide a value for the field before submitting the form.
    * This will also display a red asterisk next to the label.
@@ -127,6 +133,8 @@ export interface IFormComponent {
   minOne?: boolean;
   /** Creates an optional action button for each row of a multiple field. */
   rowButton?: (inputId: string, value: any) => PButton;
+  /** Whether the required field should display the required text instead of the asterisk. */
+  requiredAsText?: boolean;
 }
 
 export interface ITextField extends IFormComponent {
@@ -163,12 +171,20 @@ export interface ISingleselectField extends IFormComponent {
   type: "singleselect";
   data: string[] | TLabelAndValueData; // Array of selectable options
   block?: boolean;
+  disabled?: boolean;
 }
 
 export interface ISingleselectcustomoptionField extends IFormComponent {
   type: "singleselectcustomoption";
   data: string[];
   customOptionPlaceholder?: string;
+}
+
+export interface IFormTagField extends Omit<IFormComponent, "children" | "value"> {
+  type: "tag";
+  inputProps?: TagInputProps;
+  value?: string[];
+  errorText?: string;
 }
 
 export interface IDropzoneField extends IFormComponent {
@@ -262,6 +278,7 @@ export interface IMarkdownField extends IFormComponent {
 
 export interface ITextAreaField extends IFormComponent {
   type: "textarea";
+  options?: IEditorOptions;
   menuButtons?: TTextEditorButtons;
   errorText?: string;
   returnValueType?: "html" | "json" | "text";
@@ -282,6 +299,58 @@ export interface ICheckboxFormField extends IFormComponent {
   defaultChecked?: string[];
 }
 
+export interface IFormScrollNavConfig {
+  /** Defaults to `true` when a config object is supplied. */
+  enabled?: boolean;
+  /** Identifies the form in anchor/container ids and the section query param. Defaults to `"form"`. */
+  key?: string;
+  /** Heading shown above the scrollable form. */
+  title?: string;
+  /** Whether the side navigation starts expanded. Defaults to `false`. */
+  defaultOpen?: boolean;
+  /**
+   * Show field statuses and section summaries in the side navigation. Defaults to `true`.
+   * Also shows progress for required editable fields. A provided value is not
+   * necessarily valid until validation has run. A section with required fields
+   * is complete when those fields are provided and there are no known errors;
+   * unfilled recommended fields are reported separately.
+   */
+  showStatus?: boolean;
+  /**
+   * Whether this form currently owns the URL query params, e.g. when it is
+   * the visible tab. Defaults to `true`.
+   */
+  active?: boolean;
+  /** Whether to mirror the section/sub-section in the URL. Defaults to `true`. */
+  syncUrl?: boolean;
+  /** Query param used to store the active form section in the URL. Defaults to `"s"`. */
+  sectionParam?: string;
+  /** Query param used to store the active sub-section in the URL. Defaults to `"sub"`. */
+  subSectionParam?: string;
+}
+
+export interface IFormOptions {
+  /** Whether to display form labels inline with their fields. */
+  inlineLabels?: boolean;
+  /** Whether to display required fields as text instead of using an asterisk. */
+  requiredAsText?: boolean;
+  /** Prevent editing all fields while retaining their values. */
+  locked?: boolean;
+  /** Optional on-page scroll navigation for form sections and grouped fields. */
+  scrollNav?: boolean | IFormScrollNavConfig;
+}
+
+export type IFormSection = {
+  /** Section identifier referenced by each field's `section` property. */
+  id: string;
+  /** Display label. Defaults to a normalized version of the section ID. */
+  label?: string;
+} & (
+  | { locked: true; optional?: false }
+  | { optional: true; locked?: false }
+  | { locked?: false; optional?: false }
+);
+
 export interface IFormButtons {
   buttons: PButton[];
   buttonStyle?: React.CSSProperties;
@@ -289,7 +358,9 @@ export interface IFormButtons {
 
 export interface IFormConfig {
   fields: TFormField[];
+  sections?: IFormSection[];
   buttonConfig?: IFormButtons;
+  options?: IFormOptions;
 }
 
 /** Optional search-first controls for forms that can prefill their fields from a lookup. */
@@ -344,3 +415,13 @@ export type TProfileBaseConfig =
   | IFormConfig
   /** Whether the form has unsaved changes */
   | ((hasUnsavedChanges: boolean, ...args: any[]) => IFormConfig);
+
+  /** Context for determining the status of a form field. */
+export interface IFieldStatusContext {
+  /** Whether the entire form is locked. */
+  formLocked: boolean;
+  /** Whether the current section is locked. */
+  sectionLocked?: boolean;
+  /** Error message associated with the field, if any. */
+  error?: string;
+}
