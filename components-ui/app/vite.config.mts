@@ -25,7 +25,15 @@ const httpsConfig =
 export default defineConfig(({ mode }) => ({
   plugins: [react(), viteTsconfigPaths()],
   resolve: mode === "test"
-    ? { dedupe: ["react", "react-dom", "rsuite"] }
+    ? {
+        dedupe: [
+          "react",
+          "react-dom",
+          "rsuite",
+          "@capacitor/core",
+          "@capacitor-community/sqlite",
+        ],
+      }
     : undefined,
   build: {
     emptyOutDir: true,

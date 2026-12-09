@@ -11,8 +11,9 @@ import { FormNumberField } from "../../tol-ui/src/forms/fields/FormNumberField";
 import { toFormNumber } from "../../tol-ui/src/forms/utils/number";
 
 vi.mock("../../tol-ui/src", async () => {
-  const { toFormNumber } = await import("../../tol-ui/src/forms/utils/number");
+  const { toDraft, toFormNumber } = await import("../../tol-ui/src/forms/utils/number");
   return {
+    toDraft,
     toFormNumber,
     FormComponentWrapper: ({ children }: { children: ReactNode }) => (
       <div>{children}</div>
