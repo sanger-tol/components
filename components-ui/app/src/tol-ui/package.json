@@ -1,6 +1,6 @@
 {
   "name": "@tol/tol-ui",
-  "version": "6.7.0",
+  "version": "6.8.0",
   "description": "An npm components package for ToL systems",
   "dependencies": {
     "@assistant-ui/react": "0.15.38",
