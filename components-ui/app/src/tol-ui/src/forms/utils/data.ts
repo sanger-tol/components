@@ -50,7 +50,13 @@ export function isEmptyFieldValue(value: unknown): boolean {
   return false;
 }
 
-/** Checks configured item fields without counting retained identity metadata. */
+/** 
+ * Checks configured item fields without counting retained identity metadata.
+ *
+ * @param fields - The form fields to check.
+ * @param item - The form item to check.
+ * @returns `true` if all configured fields are empty.
+ */
 export function isEmptyFormItem(fields: TFormField[], item: unknown): boolean {
   if (!isRecord(item)) return isEmptyFieldValue(item);
 
@@ -347,8 +353,6 @@ export function countSubformFields(fields: TFormField[]): number {
   );
 }
 
-// TODO: make functions generic using T
-
 /**
  * Adds a stable UI key without mutating the source record.
  *
@@ -440,7 +444,12 @@ export function initialisedRecordIdentities(
   return result;
 }
 
-/** Creates a subform item with identities for it and its nested items. */
+/** 
+ * Creates a subform item with identities for it and its nested items.
+ *
+ * @param field - The subform field configuration.
+ * @returns A new subform item with assigned identities.
+ */
 export function createInitialSubformItem(
   field: ISubformField,
 ): Record<string, unknown> {
