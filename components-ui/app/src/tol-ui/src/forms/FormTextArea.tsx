@@ -19,6 +19,7 @@ export interface PFormTextArea extends TFormTextAreaField {
   value: string;
   /**
    * The callback function that is called when the value of the form field changes.
+   * Empty editor documents are returned as an empty string in every output format.
    */
   setValue: (value: string) => void;
 }
@@ -29,11 +30,18 @@ export interface PFormTextArea extends TFormTextAreaField {
  * Renders a text-area form field inside the standard form component wrapper.
  */
 export function FormTextArea(props: PFormTextArea) {
-  const { name } = props;
+  const { name, readOnly, editable, options } = props;
 
   return (
     <FormComponentWrapper {...props} id={name}>
-      <TextEditor {...props} />
+      <TextEditor
+        {...props}
+        normaliseEmptyValue
+        editable={readOnly ? false : editable}
+        placeholder={props.placeholder}
+        menuButtons={[]}
+        options={readOnly ? { ...options, resizable: false } : options}
+      />
     </FormComponentWrapper>
   );
 }
