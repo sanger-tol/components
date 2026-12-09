@@ -15,6 +15,7 @@ import {
   findScrollContainer,
   getFieldStatus,
   getFieldAnchorId,
+  getNavGroupStatus,
   getNavGroups,
   getNavItems,
   getScrollContainerId,
@@ -23,7 +24,7 @@ import {
   resolveScrollNavConfig,
   withFieldAnchorIds,
 } from "../../tol-ui/src";
-import type { IFormConfig, TFormField } from "../../tol-ui/src";
+import type { IFormConfig, IFormSection, TFormField } from "../../tol-ui/src";
 
 const FIELDS: TFormField[] = [
   { name: "doi", label: "DOI:", type: "text", section: "general" },
@@ -126,6 +127,43 @@ describe("scroll nav utils", () => {
     expect(groups[0].fields.map((field) => field.name)).toEqual(["title", "abstract"]);
     expect(groups[0].status).toEqual({ kind: "remaining", count: 2 });
     expect(getNavItems(groups)[0].index).toBe(1);
+  });
+
+  test("marks optional sections complete using the normal completion rules", () => {
+    const section: IFormSection = { id: "funding", optional: true };
+
+    expect(getNavGroupStatus(["none"], section)).toEqual({ kind: "optional" });
+    expect(getNavGroupStatus(["complete", "none"], section)).toEqual({
+      kind: "optional",
+    });
+    expect(getNavGroupStatus(["complete"], section)).toEqual({
+      kind: "complete",
+    });
+    expect(
+      getNavGroupStatus(["auto", "complete", "recommended"], section),
+    ).toEqual({ kind: "complete", recommendedRemaining: 1 });
+    expect(getNavGroupStatus(["complete", "none"], section, true)).toEqual({
+      kind: "complete",
+    });
+  });
+
+  test("prioritises required, invalid and read-only statuses in optional sections", () => {
+    const section: IFormSection = { id: "funding", optional: true };
+
+    expect(getNavGroupStatus(["required", "complete"], section)).toEqual({
+      kind: "remaining",
+      count: 1,
+    });
+    expect(getNavGroupStatus(["error", "complete"], section)).toEqual({
+      kind: "error",
+      count: 1,
+    });
+    expect(getNavGroupStatus(["required", "error"], section)).toEqual({
+      kind: "attention",
+      count: 2,
+    });
+    expect(getNavGroupStatus(["locked"], section)).toEqual({ kind: "locked" });
+    expect(getNavGroupStatus(["auto"], section)).toEqual({ kind: "auto" });
   });
 
   test("computes a capped scroll-spy offset", () => {
@@ -239,6 +277,95 @@ describe("FormAllInOne scroll nav", () => {
     });
     expect(nav.getByRole("progressbar", { name: "2 of 2 required fields complete" })
       .getAttribute("value")).toBe("2");
+
+    const funding = container.querySelector('input[name="funding"]')!;
+    fireEvent.change(funding, { target: { value: "Research grant" } });
+    expect(nav.getByRole("button", { name: "Funding Complete" })).toBeTruthy();
+    expect(
+      nav
+        .getByRole("progressbar", { name: "2 of 2 required fields complete" })
+        .getAttribute("value"),
+    ).toBe("2");
+    fireEvent.change(funding, { target: { value: "" } });
+    expect(nav.getByRole("button", { name: "Funding Optional" })).toBeTruthy();
+  });
+
+  test("marks pre-populated optional sections complete", () => {
+    const formConfig: IFormConfig = {
+      fields: [
+        {
+          name: "funding",
+          label: "Funding source",
+          type: "text",
+          section: "funding",
+        },
+      ],
+      sections: [{ id: "funding", optional: true }],
+      options: { scrollNav: { defaultOpen: true } },
+    };
+    const { container } = render(
+      <Router history={createMemoryHistory()}>
+        <FormAllInOne
+          formConfig={formConfig}
+          initialData={{ funding: "Grant" }}
+        />
+      </Router>,
+    );
+    const nav = within(container.querySelector("nav.tol-form-sidenav")!);
+    expect(nav.getByRole("button", { name: "Funding Complete" })).toBeTruthy();
+    expect(nav.queryByRole("progressbar")).toBeNull();
+  });
+
+  test("shows completion and missing recommendations for optional sections", () => {
+    const formConfig: IFormConfig = {
+      fields: [
+        {
+          name: "funding",
+          label: "Funding source",
+          type: "text",
+          section: "funding",
+          required: true,
+        },
+        { name: "notes", type: "text", section: "funding" },
+        {
+          name: "reference",
+          type: "text",
+          section: "funding",
+          recommended: true,
+        },
+      ],
+      sections: [{ id: "funding", optional: true }],
+      options: { scrollNav: { defaultOpen: true } },
+    };
+    const { container } = render(
+      <Router history={createMemoryHistory()}>
+        <FormAllInOne formConfig={formConfig} />
+      </Router>,
+    );
+    const nav = within(container.querySelector("nav.tol-form-sidenav")!);
+    expect(
+      nav.getByRole("button", { name: "Funding 1 field remaining" }),
+    ).toBeTruthy();
+
+    const funding = container.querySelector('input[name="funding"]')!;
+    fireEvent.change(funding, { target: { value: "Grant" } });
+    expect(
+      nav.getByRole("button", {
+        name: "Funding Complete, 1 recommended field missing",
+      }),
+    ).toBeTruthy();
+    expect(
+      nav.getByRole("progressbar", { name: "1 of 1 required fields complete" }),
+    ).toBeTruthy();
+
+    fireEvent.change(container.querySelector('input[name="reference"]')!, {
+      target: { value: "REF-1" },
+    });
+    expect(nav.getByRole("button", { name: "Funding Complete" })).toBeTruthy();
+    fireEvent.change(funding, { target: { value: "" } });
+    expect(
+      nav.getByRole("button", { name: "Funding 1 field remaining" }),
+    ).toBeTruthy();
   });
 
   test("marks required fields complete despite auto and missing recommended fields", () => {
