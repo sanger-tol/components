@@ -126,7 +126,11 @@ export function SubformField(props: PSubformField) {
       icon="trash"
       disabled={!canRemoveItems}
       onClick={() => {
-        if (canRemove(index)) {
+        if (!canRemove(index)) return;
+
+        if (isEmptyFormItem(field.fields, items[index])) {
+          removeItem(index);
+        } else {
           setPendingRemovalIndex(index);
         }
       }}
@@ -182,7 +186,7 @@ export function SubformField(props: PSubformField) {
     >
       {items.map((item, index) => {
         const itemPath: TFormFieldPath = [...path, index];
-        // Empty items stay open, since there's nothing to summarise yet
+
         const showSummaryCard =
           field.summary &&
           !isEmptyFormItem(field.fields, item) &&
@@ -232,10 +236,7 @@ export function SubformField(props: PSubformField) {
           controls.setItemExpanded([...path, items.length], true);
         }
 
-        onChange([
-          ...items,
-          createInitialSubformItem(field),
-        ]);
+        onChange([...items, createInitialSubformItem(field)]);
       })}
     </div>
   );
@@ -270,7 +271,7 @@ export function SubformField(props: PSubformField) {
       </FormComponentWrapper>
       <ConfirmationModal
         open={pendingRemovalIndex !== null}
-        setOpen={(open) => {
+        setOpen={(open: boolean) => {
           if (!open) {
             setPendingRemovalIndex(null);
           }

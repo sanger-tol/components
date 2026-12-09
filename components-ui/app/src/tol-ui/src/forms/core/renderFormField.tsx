@@ -12,6 +12,7 @@ import {
   FormComponentWrapper,
   FormDatetime,
   FormMarkdown,
+  FormNumberField,
   FormTags,
   FormTextArea,
   FormTextField,
@@ -39,6 +40,7 @@ import type {
   IFormValueSource,
   IMarkdownField,
   IMultipleselectField,
+  INumberField,
   ISingleselectField,
   ISingleselectcustomoptionField,
   ISubformField,
@@ -124,6 +126,20 @@ export function renderFormField(
           placeholder={placeholder}
           value={fieldValue ?? ""}
           onChange={(value: any) => setFieldValue(value)}
+          errorText={errorText}
+        />
+      );
+    case "number":
+    case "integer":
+      const numberField = field as INumberField;
+      return (
+        <FormNumberField
+          {...numberField}
+          id={controlId}
+          readOnly={readOnly}
+          placeholder={placeholder}
+          value={fieldValue ?? null}
+          onChange={(value: number | null) => setFieldValue(value)}
           errorText={errorText}
         />
       );
@@ -230,12 +246,16 @@ export function renderFormField(
         );
       }
     case "multipleselect":
-      const {optionsFrom, ...selectProps} = field as IMultipleselectField;
+      const { optionsFrom, ...selectProps } = field as IMultipleselectField;
       const multipleSelectValue = fieldValue;
 
-      const data = optionsFrom ?
-      resolveFormOptions(source.data, optionsFrom) :
-      selectProps.data;
+      let data = selectProps.data;
+
+      if (optionsFrom) {
+        data = resolveFormOptions(source.data, optionsFrom);
+      } else {
+        data = [];
+      }
 
       return (
         <MultipleSelect

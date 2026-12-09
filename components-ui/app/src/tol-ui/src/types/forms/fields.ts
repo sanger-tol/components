@@ -17,6 +17,7 @@ import type {
   ILabelAndValueDataInstance,
   IMarkdownField,
   IMultipleselectField,
+  INumberField,
   IPasswordField,
   ISingleselectField,
   ISingleselectcustomoptionField,
@@ -32,6 +33,7 @@ export type TFormField =
   | ITextField
   | IEmailField
   | IPasswordField
+  | INumberField
   | ICountryselectField
   | IDatetimeField
   | ISingleselectField
@@ -72,6 +74,9 @@ export type TFormCheckboxFields = Omit<
   ICheckboxFormField,
   "type" | "defaultChecked"
 >;
+
+/** Numeric input props after the form-only `type` and `name` are removed. */
+export type TFormNumberField = Omit<INumberField, "type" | "name">;
 
 /** Datetime props after the form-only `type` and `name` are removed. */
 export type TFormDatetimeField = Omit<IDatetimeField, "type" | "name">;

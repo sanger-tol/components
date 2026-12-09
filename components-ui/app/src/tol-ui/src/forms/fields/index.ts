@@ -10,6 +10,7 @@ export * from "./Dropzone";
 export * from "./FormCheckboxes";
 export * from "./FormDatetime";
 export * from "./FormMarkdown";
+export * from "./FormNumberField";
 export * from "./FormTags";
 export * from "./FormTextArea";
 export * from "./FormTextField";
