@@ -6,6 +6,12 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `6.8.1`
+
+09-12-26
+
+- Bundled the new SVG file
+
 ## tol-ui `6.8.0`
 
 09-12-26
