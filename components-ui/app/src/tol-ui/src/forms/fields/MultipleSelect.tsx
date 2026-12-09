@@ -21,7 +21,7 @@ export interface PMultipleSelect extends TFormMultipleSelectField {
   setValue: (value: string[]) => void;
   errorText?: string;
   renderExtraFooter?: React.ReactNode;
-  renderMenu?: (menuItem: JSX.Element) => JSX.Element;
+  renderMenu?: (menuItem: React.ReactNode) => React.ReactNode;
   menuClassName?: string;
 }
 
