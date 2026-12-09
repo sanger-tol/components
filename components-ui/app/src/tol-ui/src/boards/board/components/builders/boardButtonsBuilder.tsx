@@ -12,6 +12,7 @@ import {
   USER_ROLES,
   BOARD_BUTTONS,
   BUTTONS,
+  hasRoles,
 } from "../../../..";
 import type { PButton, PDropdownButton, TBoardPrivilegeOrUndefined } from "../../../..";
 
@@ -100,7 +101,7 @@ export function boardButtonsBuilder({
   const boardConfigButton: PButton = {
     ...BOARD_BUTTONS.BOARD_CONFIG,
     onClick: onOpenBoardConfigDrawer,
-    visible: editMode && roles.includes(USER_ROLES.WARDEN),
+    visible: editMode && hasRoles(roles, [USER_ROLES.WARDEN]),
   };
 
   const copyBoardButton: PButton = {

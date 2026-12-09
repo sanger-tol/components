@@ -1,0 +1,184 @@
+/* SPDX-FileCopyrightText: 2026 Genome Research Ltd.
+ * SPDX-License-Identifier: MIT */
+
+:root {
+  --tol-ai-width: clamp(20rem, 30vw, 29rem);
+  --tol-ai-gap: var(--tol-spacing-sm);
+}
+
+.tol-ai-drawer.tol-drawer {
+  padding: 0;
+  pointer-events: none;
+
+  .rs-drawer-content {
+    position: fixed;
+    inset: var(--tol-ai-gap) var(--tol-ai-gap) var(--tol-ai-gap) auto;
+    width: var(--tol-ai-width);
+    max-width: calc(100% - 2 * var(--tol-ai-gap));
+    height: calc(100% - 2 * var(--tol-ai-gap));
+    border: var(--tol-border-grey);
+    border-radius: var(--tol-border-radius-lg);
+    background-color: var(--bs-body-bg);
+    display: flex;
+    flex-direction: column;
+    pointer-events: auto;
+
+    .rs-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--tol-spacing-md);
+      border-bottom: var(--tol-border-grey);
+
+      .tol-drawer-title {
+        margin: 0;
+        position: static;
+      }
+    }
+  }
+
+  .rs-drawer-header + .rs-drawer-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .rs-drawer-footer { display: none; }
+
+  .tol-ai-drawer-close {
+    width: auto;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+}
+
+.tol-ai-drawer-open.tol-drawer .rs-drawer-content {
+  transform: none;
+}
+
+.tol-ai-drawer .tol-ai-thread {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.tol-ai-drawer .tol-ai-history {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--tol-spacing-md);
+  background-color: var(--tol-bg-dark);
+}
+
+.tol-ai-message {
+  @extend .tol-widget;
+
+  width: fit-content;
+  min-width: min(8rem, 85%);
+  max-width: 85%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+
+  strong {
+    display: block;
+    font-size: .85rem;
+  }
+}
+
+.tol-ai-history .tol-ai-message {
+  margin: 0 auto calc(var(--tol-spacing-md) + var(--tol-spacing-sm)) 0;
+
+  &.tol-ai-message-user {
+    margin-inline: auto 0;
+  }
+}
+
+.tol-ai-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--tol-spacing-sm) + var(--tol-spacing-xs));
+  padding: var(--tol-spacing-md);
+  border-top: var(--tol-border-grey);
+
+  textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 8rem;
+  }
+}
+
+@media (min-width: 768px) {
+  #tol-smart-app-background:has(.tol-navbar-assistant [aria-expanded="true"]),
+  #tol-smart-app-background.tol-ai-app-expanding {
+    --tol-ai-app-offset: calc(var(--tol-ai-width) + 2 * var(--tol-ai-gap));
+    border: var(--tol-border-grey);
+    border-radius: var(--tol-border-radius-lg);
+    position: fixed;
+    inset: var(--tol-ai-gap) var(--tol-ai-app-offset) var(--tol-ai-gap) var(--tol-ai-gap);
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    .tol-navbar {
+      left: var(--tol-ai-gap);
+      right: var(--tol-ai-app-offset);
+      &:not(.tol-navbar-mobile) { top: var(--tol-ai-gap); }
+    }
+  }
+
+  #tol-smart-app-background:has(.tol-navbar-assistant [aria-expanded="true"]) {
+    animation: tol-ai-app-shrink 300ms ease-out both;
+  }
+
+  #tol-smart-app-background.tol-ai-app-expanding {
+    animation: tol-ai-app-expand 300ms ease-in both;
+  }
+}
+
+@keyframes tol-ai-app-shrink {
+  from {
+    inset: 0;
+    border-radius: 0;
+  }
+
+  to {
+    inset: var(--tol-ai-gap) var(--tol-ai-app-offset) var(--tol-ai-gap) var(--tol-ai-gap);
+    border-radius: var(--tol-border-radius-lg);
+  }
+}
+
+@keyframes tol-ai-app-expand {
+  from {
+    inset: var(--tol-ai-gap) var(--tol-ai-app-offset) var(--tol-ai-gap) var(--tol-ai-gap);
+    border-radius: var(--tol-border-radius-lg);
+  }
+
+  to {
+    inset: 0;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tol-smart-app-background:has(.tol-navbar-assistant [aria-expanded="true"]),
+  #tol-smart-app-background.tol-ai-app-expanding {
+    animation-duration: 1ms;
+  }
+}
+
+@media (max-width: 767px) {
+  .tol-ai-drawer-open .rs-drawer-content {
+    width: min(100%, 28rem);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  body:has(.tol-navbar-assistant [aria-expanded="true"]) {
+    overflow: hidden;
+  }
+}
