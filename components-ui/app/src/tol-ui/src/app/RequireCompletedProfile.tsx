@@ -55,6 +55,7 @@ export function RequireCompletedProfile(props: PRequireCompletedProfile) {
       formName: PRE_DEFINED_FORM_TYPES.USER_PROFILE,
       dataSource: LOCAL_DS,
       objectType: USER.USER,
+      id: user?.id,
       andFilter: { id: { eq: { value: user?.id } } },
       enabledCondition: !!user?.id,
       isComplete: (data) => !!data?.email && !!data?.name,
