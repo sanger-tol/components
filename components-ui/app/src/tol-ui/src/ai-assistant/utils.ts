@@ -6,8 +6,8 @@ SPDX-License-Identifier: MIT
 
 import type {
   ChatModelAdapter,
+  ChatModelRunOptions,
   ChatModelRunResult,
-  ThreadMessage
 } from "@assistant-ui/react";
 import {
   AI_ASSISTANT_DS,
@@ -40,9 +40,7 @@ export const aiAssistantAdapter: ChatModelAdapter = {
   * @param options - The current conversation and abort signal.
   * @returns The result of the chat model run.
   */
-  async run({ messages, abortSignal }:
-    { messages: ThreadMessage[]; abortSignal: AbortSignal }):
-    Promise<ChatModelRunResult> {
+  async run({ messages, abortSignal }: ChatModelRunOptions): Promise<ChatModelRunResult> {
     const conversation = messages
       .filter(message => message.role === "user" || message.role === "assistant")
       .map(message => ({
