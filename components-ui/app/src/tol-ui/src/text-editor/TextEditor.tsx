@@ -27,19 +27,6 @@ import {
 } from "..";
 import type { TTextEditorButtons, TTextEditorCustomButton } from "..";
 
-export interface IEditorOptions {
-  /** Minimum editor height in pixels. Defaults to 120. */
-  minHeight?: number;
-  /** Maximum editor height in pixels. Defaults to 600. */
-  maxHeight?: number;
-  /** Initial height in pixels when height is not provided. Defaults to minHeight. */
-  startHeight?: number;
-  /** Whether to show the pointer and keyboard resize handle. Defaults to true. */
-  resizable?: boolean;
-  /** Whether to display the live word count below the editor. */
-  showWordCount?: boolean;
-}
-
 export interface PTextEditor {
   /**
    * The current content of the text editor as a string.
