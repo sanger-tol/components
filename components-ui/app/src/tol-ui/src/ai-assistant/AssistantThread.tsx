@@ -11,7 +11,7 @@ import {
   useLocalRuntime,
 } from "@assistant-ui/react";
 import { useEffect, useState } from "react";
-import { Button } from "../buttons/Button";
+import { Button, PButton } from "..";
 import { AI_ASSISTANT_MESSAGES, AI_ASSISTANT_NAME } from "../constants/ai.constants";
 import type { PAssistantThread } from "../interfaces/AiAssistant";
 import { ChatMessage } from "./ChatMessage";
@@ -59,6 +59,16 @@ export function AssistantThread(props: PAssistantThread) {
     };
   }, [runtime, saved, sessionKey]);
 
+  const addButton: PButton = {
+    onClick: startNewChat,
+    icon: "plus",
+    tooltip: "Creates a new session",
+    testid: "new-chat-button",
+    "aria-controls": "tol-ai-thread",
+    "aria-label": "New chat",
+    "aria-expanded": "false"
+  };
+
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <ThreadPrimitive.Root className="tol-ai-thread">
@@ -72,11 +82,7 @@ export function AssistantThread(props: PAssistantThread) {
             placeholder="Ask a question…"
           />
           <Button
-            icon="plus"
-            outline
-            tooltip="New chat"
-            aria-label="New chat"
-            onClick={startNewChat}
+            {...addButton}
           />
           <ComposerPrimitive.Send asChild>
             <Button type="primary" text="Send" icon="paper-plane" />
