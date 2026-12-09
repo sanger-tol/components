@@ -30,6 +30,7 @@ export default defineConfig(({ mode }) => ({
           "react",
           "react-dom",
           "rsuite",
+          "@tanstack/react-query",
           "@capacitor/core",
           "@capacitor-community/sqlite",
         ],
