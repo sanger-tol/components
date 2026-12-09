@@ -9,13 +9,16 @@ import { createPortal } from "react-dom";
 import {
   aiAssistantIcon,
   AI_ASSISTANT_NAME,
+  BUTTONS,
   Drawer,
   Icon,
   Placeholder,
   readSessionItem,
+  useAuth,
   useOnResize,
+  USER_ROLES,
   writeSessionItem,
-  BUTTONS,
+  hasRoles,
 } from "..";
 import type { PAssistantThread, PButton } from "..";
 
@@ -35,6 +38,7 @@ export interface PAiAssistant extends PAssistantThread {
  * @returns The launcher and its accessible chat dialog.
  */
 export function AiAssistant(props: PAiAssistant) {
+  const { user } = useAuth();
   const { adapter, launcherHost, sessionKey } = props;
   const openKey = `${sessionKey}:open`;
   const [open, setOpen] = useState(() => readSessionItem(openKey) === "true");
@@ -47,6 +51,9 @@ export function AiAssistant(props: PAiAssistant) {
   if (typeof document !== "undefined") viewport.current = document.documentElement;
 
   useOnResize(viewport, () => setIsMobile(window.innerWidth <= 767), ".tol-smart-app");
+
+  const canUseAssistant = hasRoles(user?.roles, [USER_ROLES.WARDEN]);
+  if (!canUseAssistant) return null;
 
   useEffect(() => {
     if (!closing) return;
