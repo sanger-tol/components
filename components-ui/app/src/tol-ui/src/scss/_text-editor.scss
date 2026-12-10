@@ -101,7 +101,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 10px;
+    flex: 0 0 var(--tol-spacing-sm);
     background-color: var(--tol-form-control-bg, var(--tol-bg));
     color: var(--tol-text-subtle);
     cursor: ns-resize;
@@ -112,7 +112,7 @@
       content: "";
       width: 24px;
       height: 2px;
-      border-radius: 1px;
+      border-radius: var(--tol-border-radius);
       background-color: currentColor;
       opacity: 0.4;
       pointer-events: none;
@@ -136,7 +136,7 @@
 }
 
 .tol-text-editor__word-count {
-  margin-top: 0.25rem;
+  margin-top: var(--tol-spacing-xs);
   color: var(--tol-text-subtle);
   font-size: 0.8rem;
   text-align: left;
