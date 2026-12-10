@@ -6,6 +6,12 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `6.8.2`
+
+10-12-26
+
+- Bug fix: Nav button text colour with incorrect override
+
 ## tol-ui `6.8.1`
 
 09-12-26
