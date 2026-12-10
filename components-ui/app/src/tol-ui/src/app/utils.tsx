@@ -34,82 +34,53 @@ import {
   PARAM_LOCAL_STORAGE_PREFIX,
   getValueFromLocalStoragePath,
   getFieldByName,
-  BOARD_ENTITIES,
 } from "..";
-import type { TDataObjectOrNull } from "..";
+import type { TDataObjectListOrNull } from "..";
 
 /**
  * Creates the configured default data source for a web app, if one is set up.
- * @param webApp - The fetched web-app configuration.
+ * @param webAppDataSourceInstances - The fetched web app data source instances.
  * @returns The default data source, or `undefined` if it is not configured.
  */
 export function setUpDefaultDataspace(
-  webApp: TDataObjectOrNull,
+  webAppDataSourceInstances: TDataObjectListOrNull,
 ): TsDataSource | undefined {
-  const id = getFieldByName(webApp, "default_data_source_instance.id");
-  const details = getFieldByName(webApp, "default_data_source_instance.ui_api_details");
+  const defaultDataspace = webAppDataSourceInstances?.find((obj) =>
+    getFieldByName(obj, "default_data_source_instance") === true,
+  );
+  if (!defaultDataspace) return undefined;
 
-  return typeof id === "string" && details
+  const id = getFieldByName(
+    defaultDataspace,
+    "data_source_instance.id",
+  );
+  const details = getFieldByName(
+    defaultDataspace,
+    "data_source_instance.ui_api_details",
+  );
+
+  return details
     ? new TsDataSource({ ...details, dataSourceInstanceId: id })
     : undefined;
 }
 
 /**
  * Creates the data sources allowed for a web app, falling back to all published sources.
- * @param webApp - The fetched web-app configuration.
- * @param dataSource - Source used to fetch published data sources when the app has no explicit list.
+ * @param webAppDataSourceInstances - Web app and data source join rows.
+ * @param dataSource - Source used to fetch published data sources when no join rows are configured.
  * @returns Configured or published data sources, or `undefined` if the fallback query returns null.
  */
 export async function setUpAllowedDataspaces(
-  webApp: TDataObjectOrNull,
-  dataSource: TsDataSource,
+  webAppDataSourceInstances: TDataObjectListOrNull,
 ): Promise<TsDataSource[] | undefined> {
-  const ids = getFieldByName(
-    webApp,
-    "web_app_data_source_instances.data_source_instance.id",
-  ) as string[] | undefined;
-  if (ids === undefined) return getPublishedDataspaces(dataSource);
-
-  const details = getFieldByName(
-    webApp,
-    "web_app_data_source_instances.data_source_instance.ui_api_details",
-  ) as Array<Record<string, string> | undefined> | undefined;
-
-  return ids.flatMap((id, index) => {
-    const apiDetails = details?.[index];
-    return apiDetails
-      ? [new TsDataSource({ ...apiDetails, dataSourceInstanceId: id })]
+  return webAppDataSourceInstances?.flatMap((join) => {
+    const id = getFieldByName(join, "data_source_instance.id");
+    const uiApiDetails = getFieldByName(join, "data_source_instance.ui_api_details");
+    return uiApiDetails
+      ? [new TsDataSource({ ...uiApiDetails, dataSourceInstanceId: id })]
       : [];
   });
 }
-
-/**
- * Fetches all published data source instances that expose UI API details.
- * @param dataSource - Datasource used to query published data source instances.
- * @returns The published datasources, or `undefined` if the query returns null.
- */
-export async function getPublishedDataspaces(
-  dataSource: TsDataSource,
-): Promise<TsDataSource[] | undefined> {
-  const dataSources = await dataSource.getListPage({
-    objectType: BOARD_ENTITIES.ENTITIES.DATA_SOURCE_INSTANCE,
-    pageSize: 250,
-    filter: {
-      and_: {
-        ui_api_details: { exists: {} },
-      },
-    },
-  });
-
-  return dataSources?.flatMap((dataSourceInstance) => {
-    const dataSourceInstanceId = dataSourceInstance?.id;
-    const uiApiDetails = dataSourceInstance?.ui_api_details;
-    return typeof dataSourceInstanceId === "string" && uiApiDetails
-      ? [new TsDataSource({ ...uiApiDetails, dataSourceInstanceId })]
-      : [];
-  });
-}
-
 
 export const assumeProduction = (): string => {
   console.warn("Error fetching environment. Assuming production.");

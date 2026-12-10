@@ -37,7 +37,6 @@ import {
   MyBoards,
   mergeNavConfigs,
   TsDataSource,
-  TDataObjectOrNull,
   PopUpMessage,
   WEB_APP,
   LoadingContent,
@@ -54,7 +53,11 @@ import {
   PFooter,
   IMobileOptions,
   IUserProfileFunctions,
-  AI_ASSISTANT_NAME
+  AI_ASSISTANT_NAME,
+  WEB_APP_DATA_SOURCE_INSTANCE,
+  TDataObjectListOrNull,
+  DATA_SOURCE_INSTANCE,
+  getFieldByName
 } from "..";
 
 export interface PSmartApp {
@@ -182,28 +185,35 @@ export function SmartApp(props: PSmartApp) {
     }
 
     configDataSource
-      .getOne({
-        objectType: WEB_APP,
-        id,
+      .getListPage({
+        objectType: WEB_APP_DATA_SOURCE_INSTANCE,
+        filter: {
+          and_: {
+            [`${WEB_APP}.id`]: { eq: { value: id } }
+          }
+        },
         requestedFields: [
-          "navigation",
-          "profile_navigation",
-          "default_data_source_instance.id",
-          "default_data_source_instance.ui_api_details",
-          "web_app_data_source_instances.data_source_instance.id",
-          "web_app_data_source_instances.data_source_instance.ui_api_details",
+          "default_data_source_instance",
+          `${WEB_APP}.navigation`,
+          `${WEB_APP}.profile_navigation`,
+          `${DATA_SOURCE_INSTANCE}.id`,
+          `${DATA_SOURCE_INSTANCE}.ui_api_details`,
         ],
       })
-      .then(async (obj: TDataObjectOrNull) => {
-        setFetchedNavigation(obj?.navigation);
-        setFetchedProfileNavigation(obj?.profile_navigation);
-        setDefaultDataspace(setUpDefaultDataspace(obj));
-        setAllowedDataspaces(await setUpAllowedDataspaces(obj, configDataSource));
-
-        // If nav not found the object will be null
-        if (!obj) {
-          throw Error(`No configuration found for web app with id: ${id}`);
-        }
+      .then(async (objs: TDataObjectListOrNull) => {
+        if (!objs) throw Error(`No configuration found for web app with id: ${id}`);
+        setFetchedNavigation(
+          getFieldByName(objs[0], `${WEB_APP}.navigation`)
+        );
+        setFetchedProfileNavigation(
+          getFieldByName(objs[0], `${WEB_APP}.profile_navigation`)
+        );
+        setDefaultDataspace(
+          setUpDefaultDataspace(objs)
+        );
+        setAllowedDataspaces(
+          await setUpAllowedDataspaces(objs)
+        );
       })
       .catch((error) => {
         console.error(error);

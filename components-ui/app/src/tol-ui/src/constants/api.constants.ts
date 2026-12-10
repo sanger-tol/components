@@ -48,6 +48,8 @@ export const API_PATHS: Record<string, string> = {
 } as const;
 
 export const WEB_APP = "web_app";
+export const DATA_SOURCE_INSTANCE = "data_source_instance";
+export const WEB_APP_DATA_SOURCE_INSTANCE = `${WEB_APP}_${DATA_SOURCE_INSTANCE}`;
 
 /** Known web app IDs. */
 export const WEB_APPS = {
