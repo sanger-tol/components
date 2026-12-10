@@ -79,17 +79,21 @@ export function setupBoardScrollEffects(): () => void {
   const navbar = document.getElementById("tol-navbar");
   if (!navbar) return () => {};
 
+  const app = document.getElementById("tol-smart-app-background");
   const updateScrollStyles = () => {
     // Gradually darken the navbar as the page scrolls down.
-    navbar.style.setProperty("--tol-navbar-scroll", String(Math.min(window.scrollY / 100, 1)));
+    const scrollTop = (app?.scrollTop ?? 0) + window.scrollY;
+    navbar.style.setProperty("--tol-navbar-scroll", String(Math.min(scrollTop / 100, 1)));
   };
 
   updateScrollStyles();
   window.addEventListener("scroll", updateScrollStyles, { passive: true });
+  app?.addEventListener("scroll", updateScrollStyles, { passive: true });
 
   // Remove the listener when the page changes or the component unmounts.
   return () => {
     window.removeEventListener("scroll", updateScrollStyles);
+    app?.removeEventListener("scroll", updateScrollStyles);
   };
 }
 
@@ -519,9 +523,7 @@ export function isPageAccessible(user: IUser | null, page: TPageOrDropdown): boo
 
   // If page requires specific roles, check user roles
   if (Array.isArray(page.access)) {
-    return page.access.some((requiredRole) =>
-      user.roles?.includes(requiredRole)
-    );
+    return hasRoles(user.roles, page.access);
   }
 
   // Default deny
@@ -580,8 +582,21 @@ export function userMeetsRoleRequirement(
   access: TPageAccess | undefined,
 ): boolean {
   if (access === PAGE_ACCESS.ROLE_REQUIRED) return (user?.roles?.length ?? 0) > 0;
-  if (Array.isArray(access)) return access.some((role) => user?.roles?.includes(role));
+  if (Array.isArray(access)) return hasRoles(user?.roles, access);
   return true;
+}
+
+/**
+ * Determines whether a role list contains any required role.
+ * @param roles - Roles assigned to the user.
+ * @param requiredRoles - Roles to find.
+ * @returns `true` if at least one required role is present; otherwise `false`.
+ */
+export function hasRoles(
+  roles: readonly string[] | null | undefined,
+  requiredRoles: readonly string[],
+): boolean {
+  return requiredRoles.some(requiredRole => roles?.includes(requiredRole) ?? false);
 }
 
 /**

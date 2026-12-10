@@ -6,6 +6,19 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `6.8.0`
+
+09-12-26
+
+- Added the AI Assistant UI - TOLP-10439
+- Updated table download code
+
+## tol-ui `6.7.0`
+
+08-12-26
+
+- Changed LOCAL_API_DATA_PATH to DATASPACE
+
 ## tol-ui `6.6.0`
 
 24-11-26

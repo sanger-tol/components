@@ -18,6 +18,8 @@ import {
   getUserFromLocalStorage,
   useQueryData,
   TolLoader,
+  hasRoles,
+  USER_ROLES,
 } from "../..";
 
 import type {
@@ -167,7 +169,7 @@ export function SubmissionMutateModal(props: PSubmissionMutateModal) {
               </h6>
               <p>
                 {uploadResults?.data?.[index]?.uploadName}
-                {user?.roles?.includes("admin")
+                {hasRoles(user?.roles, [USER_ROLES.ADMIN])
                   ? ` - ${uploadResults?.data?.[index]?.oidcId}`
                   : ""}{" "}
                 -{" "}

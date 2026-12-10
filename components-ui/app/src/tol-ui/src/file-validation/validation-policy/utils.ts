@@ -16,6 +16,8 @@ import {
   fetchCurrentPipelineResults,
   getErrorWarningCounts,
   VALIDATIONS,
+  hasRoles,
+  USER_ROLES,
   // BASE_MODES_MAP,
 } from "../..";
 
@@ -442,7 +444,7 @@ export function rejectItemAction(): TFileValidationAction {
     },
     // Only admins can reject a submission
     isAvailable: ({ user }) => {
-      return user?.roles.includes("admin") ?? false;
+      return hasRoles(user?.roles, [USER_ROLES.ADMIN]);
     },
   };
 }

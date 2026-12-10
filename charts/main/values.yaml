@@ -109,9 +109,14 @@ tolcore:
     fullname: "components-api"
     probe_url: "/api/v1/system/healthz"
     path: "/api/v1"
+    data_path: "data"
+    dataspace: "local"
+    auth_data_path: "/auth"
     token: ""
     extra_env:
       API_PATH: api.path
+      API_DATA_PATH: api.data_path
+      DATASPACE: api.dataspace
       API_TOKEN: api.token
   flask:
     env: ""
@@ -121,16 +126,15 @@ tolcore:
     matomo_site_id: ""
     extra_env:
       REACT_APP_API_PATH: api.path
+      REACT_APP_API_DATA_PATH: api.data_path
+      REACT_APP_DATASPACE: api.dataspace
       REACT_APP_PORTAL_URL: portal.url
       REACT_APP_PORTAL_API_PATH: portal.api_path
-      REACT_APP_PORTAL_API_DATA_PATH: portal.api_data_path
+      REACT_APP_PORTAL_API_DATA_PATH: portal.data_path
       REACT_APP_MATOMO_SITE_ID: ui.matomo_site_id
       REACT_APP_AUTH_API_DATA_PATH: api.auth_data_path
-      REACT_APP_LOCAL_API_DATA_PATH: api.local_data_path
-      REACT_APP_ACTION_API_DATA_PATH: api.action_data_path
       REACT_APP_PREFECT_API_PATH: api.prefect_api_path
       REACT_APP_DATA_UPLOAD_API_PATH: api.data_upload_api_path
-      REACT_APP_BOARDS_API_DATA_PATH: api.boards_api_data_path
   backup:
     schedule: ""
     uri: ""

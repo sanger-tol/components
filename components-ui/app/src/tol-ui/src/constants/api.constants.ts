@@ -41,12 +41,10 @@ export const HTTP_STATUS_CODES: Record<string, number> = {
 export const API_PATHS: Record<string, string> = {
   API_DATA_PATH: env.API_DATA_PATH,
   API_PATH: env.API_PATH,
+  DATASPACE: env.DATASPACE,
   AUTH: env.AUTH_API_DATA_PATH,
-  LOCAL: env.LOCAL_API_DATA_PATH,
-  ACTION: env.ACTION_API_DATA_PATH,
   PREFECT: env.PREFECT_API_PATH,
   PIPELINE: env.PIPELINE_API_PATH,
-  BOARDS: env.BOARDS_API_DATA_PATH,
 } as const;
 
 export const WEB_APP = "web_app";

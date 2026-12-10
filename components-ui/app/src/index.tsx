@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import reportWebVitals from "./reportWebVitals";
 import "./scss/styling.scss";
 import {
+  LOCAL_DS,
   generateAutoDocNavigation,
   SmartApp,
 } from "./tol-ui/src";
@@ -40,6 +41,7 @@ root.render(
     configurableBoards
     brand="Components"
     pageElements={pageElements}
+    configDataSource={LOCAL_DS}
   />
 );
 

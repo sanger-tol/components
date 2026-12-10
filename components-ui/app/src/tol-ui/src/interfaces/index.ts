@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2022 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
+export * from "./AiAssistant";
 export * from "./API";
 export * from "./Attribute";
 export * from "./Autosave";

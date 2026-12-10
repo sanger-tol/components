@@ -15,6 +15,7 @@ __init__.pyc
 launch.json
 .env.dev
 .env.prod
+.env.*.user
 values-*.yaml
 *.tgz
 chart/charts/

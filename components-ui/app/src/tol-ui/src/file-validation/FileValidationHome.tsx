@@ -27,6 +27,8 @@ import {
   ValidationReport,
   VALIDATIONS,
   Widgets,
+  hasRoles,
+  USER_ROLES,
 } from "..";
 
 import type { TFileValidationPolicyModule, TSelectedRow } from "..";
@@ -120,7 +122,7 @@ export function FileValidationHome(props: PFileValidationHome) {
     refetchFnRef.current = fn;
   };
 
-  const userIsAdmin = getUserFromLocalStorage().roles.includes("admin");
+  const userIsAdmin = hasRoles(getUserFromLocalStorage().roles, [USER_ROLES.ADMIN]);
 
   // Define the zone with the default filter of hidden: false
   const uploadsZone = useZone({

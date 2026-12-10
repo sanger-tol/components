@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Genome Research Ltd.
+#
+# SPDX-License-Identifier: MIT
+
+# Install dependencies inside the image instead of copying host dependencies.
+**/node_modules

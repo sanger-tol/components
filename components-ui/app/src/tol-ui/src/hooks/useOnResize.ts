@@ -9,7 +9,7 @@ import type { RefObject } from "react";
 
 
 /**
- * Calls a callback immediately and whenever the referenced element or selected targets are resized.
+ * Calls a callback immediately and whenever the viewport, referenced element, or selected targets are resized.
  * The callback is kept current without reconnecting the observer, and the observer is disconnected on unmount.
  *
  * @param componentRef - Ref to the element whose size should be observed.
@@ -38,6 +38,7 @@ export function useOnResize(
       }
 
       handleResize();
+      window.addEventListener("resize", handleResize, { passive: true });
 
       if (typeof ResizeObserver !== "undefined") {
         observer = new ResizeObserver(handleResize);
@@ -52,6 +53,7 @@ export function useOnResize(
 
     return () => {
       if (frameId !== undefined) window.cancelAnimationFrame(frameId);
+      window.removeEventListener("resize", handleResize);
       observer?.disconnect();
     };
   }, [componentRef, observeSelector]);
