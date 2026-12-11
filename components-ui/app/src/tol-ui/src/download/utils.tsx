@@ -35,8 +35,6 @@ const stringifyFilter = (filter: any) => {
  * Generates a script that contains an example of how the SDK can be used to retrieve
  * data from the specified data source, object type, and filter.
  *
- * This will need changing to use DataSourceUtils.get_datasource() once we support
- * direct and via_api
  * 
  * @param dataSourceInstanceId - The ID of the data source instance.
  * @param filter - The filter to apply when retrieving data.
@@ -48,10 +46,9 @@ export function generateSdkScript(
   filter: IFilter,
   objectType: string
 ) {
-  return `from tol.core import DataSourceFilter
-from tol.sources.portal import portal
+  return `from tol.core import DataSourceFilter, DataSourceUtils
 
-ds = portal(dataspace='${dataSourceInstanceId || "tol_production"}')
+ds = DataSourceUtils.get_datasource('${dataSourceInstanceId || "tol_production"}')
 f = DataSourceFilter(
     and_ = ${stringifyFilter(filter?.and_)}
 )
