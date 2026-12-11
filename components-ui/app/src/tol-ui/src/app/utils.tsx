@@ -9,6 +9,7 @@ import { Nav, NavDropdown } from "react-bootstrap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import {
+  PopUpMessage,
   TsDataSource,
   PRIVILEGE,
   TBoardPrivilege,
@@ -36,6 +37,37 @@ import {
   getFieldByName,
 } from "..";
 import type { TDataObjectListOrNull } from "..";
+
+/**
+ * Clears the current authentication state when an API response reports an expired signature.
+ * @param error - The rejected API request error.
+ * @param setToken - Updates the in-memory authentication token.
+ * @param setUser - Updates the in-memory authenticated user.
+ * @returns `true` when the error indicates an expired signature; otherwise `false`.
+ */
+export function handleExpiredSignatureError(
+  error: any,
+  setToken: (token: string) => void,
+  setUser: (user: IUser | null) => void,
+): boolean {
+  const errors = error?.response?.data?.errors;
+  const hasExpiredSignature = Array.isArray(errors) && errors.some((apiError) =>
+    typeof apiError?.detail === "string" &&
+    apiError.detail.toLowerCase().includes("signature has expired"),
+  );
+
+  if (!hasExpiredSignature) return false;
+
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  setToken("");
+  setUser(null);
+  PopUpMessage({
+    type: "warning",
+    message: "Your session has expired. Please log in again.",
+  });
+  return true;
+}
 
 /**
  * Creates the configured default data source for a web app, if one is set up.
@@ -390,8 +422,11 @@ export function mergeNavConfigs(
       ...baseConfig?.data,
       ...additionalConfig?.data,
     },
-    order: [...baseConfig?.order ?? [], ...additionalConfig?.order ?? []],
-    hideNavFor: [...(baseConfig?.hideNavFor ?? []), ...(additionalConfig?.hideNavFor ?? [])],
+    order: [...new Set([...baseConfig?.order ?? [], ...additionalConfig?.order ?? []])],
+    hideNavFor: [...new Set([
+      ...(baseConfig?.hideNavFor ?? []),
+      ...(additionalConfig?.hideNavFor ?? []),
+    ])],
   };
   return mergedConfig;
 }
@@ -400,8 +435,8 @@ export function mergeNavConfigs(
  * Builds a complete navigation configuration by merging the provided partial config
  * with the system defaults and then applying any additional defaulting/normalization.
  *
- * @param navigation - Optional, partial navigation configuration to merge with system defaults.
- * @param defaultNavigation - The default navigation configuration to merge with.
+ * @param navigation - The base navigation configuration to merge with the override.
+ * @param overrideNavigation - The navigation configuration that overrides the base configuration.
  * @param user - The current user object; used to determine page accessibility.
  * @param routePrefix - An optional prefix to prepend to all routes.
  * 
@@ -409,13 +444,13 @@ export function mergeNavConfigs(
  */
 export function mergeAndNormaliseNavConfig(
   navigation: TNavConfig | undefined,
-  defaultNavigation: TNavConfig,
+  overrideNavigation: TNavConfig | undefined,
   user: IUser | null,
   routePrefix: string = "",
   filterByAccess: boolean = true,
 ): TNavConfig {
   // Combine system nav config with incoming config
-  const combinedNavConfig = mergeNavConfigs(navigation, defaultNavigation);
+  const combinedNavConfig = mergeNavConfigs(navigation, overrideNavigation);
   return normaliseNavConfig(combinedNavConfig, user, routePrefix, filterByAccess);
 }
 
