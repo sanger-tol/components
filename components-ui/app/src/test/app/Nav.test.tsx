@@ -34,6 +34,7 @@ const navConfigWithDefaults: TNavConfig = mergeAndNormaliseNavConfig(navInputCon
 describe("getSystemDefaultNavConfig function", () => {
   test("Incoming navigation overrides defaults without duplicating order entries", () => {
     const navigation = mergeAndNormaliseNavConfig(
+      getSystemDefaultNavConfig(),
       {
         data: {
           Callback: {
@@ -46,7 +47,6 @@ describe("getSystemDefaultNavConfig function", () => {
         },
         order: ["Callback"],
       },
-      getSystemDefaultNavConfig(),
       null,
     );
 
