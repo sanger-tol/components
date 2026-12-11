@@ -58,6 +58,8 @@ import {
 export interface PSmartApp {
   /** Optional chat backend; defaults to an offline preview. */
   assistantAdapter?: ChatModelAdapter;
+  /** Optional application-managed query cache. */
+  queryClient?: QueryClient;
   /**
    * The web_app id to fetch the nav configs.
    * This includes navigation and profile navigation configs.
@@ -155,7 +157,7 @@ export function SmartApp(props: PSmartApp) {
   const [fetchedProfileNavigation, setFetchedProfileNavigation] =
     useState<TNavConfig>();
 
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(() => props.queryClient ?? new QueryClient());
   const [assistantLauncherHost, setAssistantLauncherHost] = useState<HTMLDivElement | null>(null);
   const assistantSessionKey = `tol-${AI_ASSISTANT_NAME}:${JSON.stringify([id, user?.id ?? null])}`;
 
