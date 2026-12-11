@@ -11,6 +11,7 @@ SPDX-License-Identifier: MIT
 10-12-26
 
 - Bug fix: Nav button text colour with incorrect override
+- Adding the option to pass a queryClient into SmartApp
 
 ## tol-ui `6.8.1`
 

@@ -147,7 +147,8 @@ export function SmartApp(props: PSmartApp) {
     routePrefix,
     footer,
     profileFormConfigs,
-    profileLogoutButton
+    profileLogoutButton,
+    queryClient
   } = props;
 
   const [token, setToken] = useState(getTokenFromLocalStorage);
@@ -157,7 +158,7 @@ export function SmartApp(props: PSmartApp) {
   const [fetchedProfileNavigation, setFetchedProfileNavigation] =
     useState<TNavConfig>();
 
-  const [queryClient] = useState(() => props.queryClient ?? new QueryClient());
+  const [queryClientToUse] = useState(() => queryClient ?? new QueryClient());
   const [assistantLauncherHost, setAssistantLauncherHost] = useState<HTMLDivElement | null>(null);
   const assistantSessionKey = `tol-${AI_ASSISTANT_NAME}:${JSON.stringify([id, user?.id ?? null])}`;
 
@@ -289,7 +290,7 @@ export function SmartApp(props: PSmartApp) {
   return (
     <AppContextProvider navConfig={navigation}>
       <div id="tol-smart-app-background">
-      <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={queryClientToUse}>
         <AuthProvider
           value={{
             token,
