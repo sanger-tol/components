@@ -32,14 +32,15 @@ test("User can select provenances in a table", async ({ page }) => {
   // Add a table to the zone
   await addComponent(page, page.getByTestId("zone"), "table");
 
-  // Add a scientific column, and 3 others for each specific source
+  // Show Big String and its two source-specific columns.
+  const table = page.getByTestId("board-component-table");
   await configureTable(
     page,
-    page.getByTestId("board-component-table"),
+    table,
     {
       activeColumns: ["big_string", "big_string[source1]", "big_string[source2]"]
     }
   );
-  // Check all 4 columns are visible
-  await expect(await page.getByText("Big String").count()).toBe(3);
+  const titles = table.locator(".tol-header-text:visible").filter({ hasText: "Big String" });
+  await expect(titles).toHaveCount(3);
 });
