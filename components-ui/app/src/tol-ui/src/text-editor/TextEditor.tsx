@@ -241,22 +241,22 @@ export function TextEditor(props: PTextEditor) {
   // Sync external value changes (e.g. initial data loaded after mount) into the editor
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-
+    
     const nextValue = value ?? "";
-
+    
     if (nextValue === "" && editor.isEmpty) return;
-
+    
     const currentValue =
-      returnValueType === "json"
-        ? JSON.stringify(editor.getJSON())
-        : returnValueType === "text"
-          ? editor.getText()
-          : editor.getHTML();
-
+    returnValueType === "json"
+    ? JSON.stringify(editor.getJSON())
+    : returnValueType === "text"
+    ? editor.getText()
+    : editor.getHTML();
+    
     if (nextValue === currentValue) return;
-
+    
     let content: Content = nextValue;
-
+    
     if (returnValueType === "json") {
       try {
         const parsed = JSON.parse(nextValue);
@@ -264,8 +264,9 @@ export function TextEditor(props: PTextEditor) {
         if (parsed && typeof parsed === "object") {
           content = parsed;
         }
-      } catch {
-        // Plain strings are rendered as text content.
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        // Non-JSON strings are rendered as text content.
       }
     }
 
