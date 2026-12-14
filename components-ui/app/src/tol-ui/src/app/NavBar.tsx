@@ -4,14 +4,13 @@ SPDX-FileCopyrightText: 2026 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import { Container, Navbar, Nav } from "react-bootstrap";
+import { Container, Navbar } from "react-bootstrap";
 import { useState } from "react";
+import type { RefCallback } from "react";
 import {
   getReturnUrlFromLocalStorage,
   tokenHasExpired,
   Login,
-  LoginIcon,
-  RegisterIcon,
   getNavBackgroundClass,
   collectNavigationItems,
   ProfileDropdown,
@@ -66,6 +65,8 @@ export interface PNavBar {
    * Optional configuration for mobile navigation.
    */
   mobileOptions?: IMobileOptions;
+  /** Receives the launcher slot outside the collapsible navigation. */
+  assistantLauncherRef?: RefCallback<HTMLDivElement>;
 }
 
 /**
@@ -85,6 +86,7 @@ export function NavBar(props: PNavBar) {
     user,
     onLogout,
     mobileOptions,
+    assistantLauncherRef,
   } = props;
 
   const isMobile = mobileOptions?.enabled ?? false;
@@ -123,21 +125,19 @@ export function NavBar(props: PNavBar) {
           <Navbar.Collapse id="basic-navbar-nav">
             {collectNavigationItems(navigation, mobileOptions)}
             {showRegister ? (
-              <Nav.Link className="nav-right" key="Register">
+              <div className="nav-right tol-navbar-auth" key="Register">
                 <Login
-                  buttonIcon={RegisterIcon}
+                  button={{ text: "Register", icon: "user-plus", type: "success" }}
                   returnUrl={customCallbackUrl ?? "/"}
                 />
-              </Nav.Link>
+              </div>
             ) : null}
             {showLogin ? (
-              <Nav.Link className={!register ? "nav-right" : ""} key="Login">
-                {/* @ts-ignore */}
+              <div className={`${!showRegister ? "nav-right " : ""}tol-navbar-auth`} key="Login">
                 <Login
-                  buttonIcon={LoginIcon}
                   returnUrl={getReturnUrlFromLocalStorage()}
                 />
-              </Nav.Link>
+              </div>
             ) : showProfile && (
               <div className="nav-right">
                 <ProfileDropdown
@@ -148,6 +148,9 @@ export function NavBar(props: PNavBar) {
               </div>
             )}
           </Navbar.Collapse>
+          {assistantLauncherRef && (
+            <div className="tol-navbar-assistant" ref={props.assistantLauncherRef} />
+          )}
         </Container>
       </Navbar>
     </div>

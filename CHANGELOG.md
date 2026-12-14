@@ -6,6 +6,26 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `6.8.2`
+
+10-12-26
+
+- Bug fix: Nav button text colour with incorrect override
+- Adding the option to pass a queryClient into SmartApp
+
+## tol-ui `6.8.1`
+
+09-12-26
+
+- Bundled the new SVG file
+
+## tol-ui `6.8.0`
+
+09-12-26
+
+- Added the AI Assistant UI - TOLP-10439
+- Updated table download code
+
 ## tol-ui `6.7.0`
 
 08-12-26

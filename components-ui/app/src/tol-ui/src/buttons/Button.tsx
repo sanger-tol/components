@@ -7,9 +7,10 @@ SPDX-License-Identifier: MIT
 import React, { useEffect, useRef, useState, ReactNode } from "react";
 import { Button as RsButton } from "rsuite";
 import { TolLoader, HoverOverlay, Icon, getButtonWrapperClass } from "..";
+import type { AriaAttributes } from "react";
 
 
-export interface PButton {
+export interface PButton extends Pick<AriaAttributes, "aria-label" | "aria-controls" | "aria-expanded"> {
   icon?: string;
   onClick?: (...args: any[]) => void;
   onMouseDown?: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -132,6 +133,9 @@ export const Button = React.forwardRef<HTMLButtonElement, PButton>(
       <RsButton
         as={Component}
         id={id}
+        aria-label={props["aria-label"]}
+        aria-controls={props["aria-controls"]}
+        aria-expanded={props["aria-expanded"]}
         onClick={handleClick}
         onMouseDown={onMouseDown}
         disabled={isDisabled}

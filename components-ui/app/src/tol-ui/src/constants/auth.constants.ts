@@ -12,5 +12,6 @@ export const PRIVILEGE = {
 } as const;
 
 export const USER_ROLES = {
+  ADMIN: "admin",
   WARDEN: "warden",
 } as const;

@@ -162,7 +162,7 @@ export function UserProfile(props: PUserProfile) {
   ];
 
   return (
-    <div>
+    <>
       <Widgets components={components} />
       {logout && (
         <div style={{ marginTop: "10vh" }}>
@@ -175,6 +175,6 @@ export function UserProfile(props: PUserProfile) {
           />
         </div>
       )}
-    </div>
+    </>
   );
 }

@@ -13,6 +13,8 @@ import {
 } from "react-router-dom";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import Navigation from "./Navigation";
+import { AiAssistant } from "../ai-assistant";
+import type { ChatModelAdapter } from "@assistant-ui/react";
 import {
   Callback,
   PageNotFound,
@@ -49,10 +51,15 @@ import {
   AppContextProvider,
   PFooter,
   IMobileOptions,
-  IUserProfileFunctions
+  IUserProfileFunctions,
+  AI_ASSISTANT_NAME
 } from "..";
 
 export interface PSmartApp {
+  /** Optional chat backend; defaults to an offline preview. */
+  assistantAdapter?: ChatModelAdapter;
+  /** Optional application-managed query cache. */
+  queryClient?: QueryClient;
   /**
    * The web_app id to fetch the nav configs.
    * This includes navigation and profile navigation configs.
@@ -140,7 +147,8 @@ export function SmartApp(props: PSmartApp) {
     routePrefix,
     footer,
     profileFormConfigs,
-    profileLogoutButton
+    profileLogoutButton,
+    queryClient
   } = props;
 
   const [token, setToken] = useState(getTokenFromLocalStorage);
@@ -150,7 +158,9 @@ export function SmartApp(props: PSmartApp) {
   const [fetchedProfileNavigation, setFetchedProfileNavigation] =
     useState<TNavConfig>();
 
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClientToUse] = useState(() => queryClient ?? new QueryClient());
+  const [assistantLauncherHost, setAssistantLauncherHost] = useState<HTMLDivElement | null>(null);
+  const assistantSessionKey = `tol-${AI_ASSISTANT_NAME}:${JSON.stringify([id, user?.id ?? null])}`;
 
   // Combines the system defaults and incoming config
   const defaultNavigation = mergeNavConfigs(
@@ -280,7 +290,7 @@ export function SmartApp(props: PSmartApp) {
   return (
     <AppContextProvider navConfig={navigation}>
       <div id="tol-smart-app-background">
-      <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={queryClientToUse}>
         <AuthProvider
           value={{
             token,
@@ -296,7 +306,7 @@ export function SmartApp(props: PSmartApp) {
             }}
           >
             <Router>
-              <Navigation {...navProps} />
+              <Navigation {...navProps} assistantLauncherRef={setAssistantLauncherHost} />
               <div className="tol-smart-app">
                 <div className="tol-smart-app-content">
                   {/* Switch also needs loading screen to ensure smooth transition */}
@@ -323,6 +333,7 @@ export function SmartApp(props: PSmartApp) {
                 </div>
               </div>
               <Footer {...footer} />
+              <AiAssistant key={assistantSessionKey} sessionKey={assistantSessionKey} adapter={props.assistantAdapter} launcherHost={assistantLauncherHost} />
             </Router>
           </GlobalLoadingProvider>
         </AuthProvider>

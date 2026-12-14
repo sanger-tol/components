@@ -6,69 +6,81 @@ SPDX-License-Identifier: MIT
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { IconProp, SizeProp } from "@fortawesome/fontawesome-svg-core";
+import type { Ref } from "react";
 import { HoverOverlay } from "./HoverOverlay";
+import { getSvgIconStyle } from "./utils";
 
 
 export interface PIcon {
-  /**
-   * The FontAwesome icon name
-   */
+  /** FontAwesome icon name. */
   icon?: string;
-  /**
-   * Icon size (2xs, xs, sm, lg, xl, 2xl, or nx where 1 <= n <= 10)
-   */
+  /** SVG asset URL to render instead of a FontAwesome icon. */
+  svg?: string;
+  /** Icon size (2xs, xs, sm, lg, xl, 2xl, or nx where 1 <= n <= 10). */
   size?: string;
-  /**
-   * CSS colour expression
-   */
+  /** CSS colour expression. */
   colour?: string;
-  /**
-   * Other FontAwesome options applied to the icon (e.g. "solid")
-   */
+  /** FontAwesome style, such as `solid`, `regular`, or `brands`. */
   config?: string;
-  /**
-   * Class name to add to this icon
-   */
+  /** Class name added to this icon. */
   className?: string;
-  /**
-   * Handler for if this icon is clicked
-   */
+  /** Click handler; renders the icon as a button when provided. */
   onClick?: () => void;
   /** Whether the clickable icon is disabled. */
   disabled?: boolean;
   /** Accessible name for a clickable icon; defaults to its tooltip or icon name. */
   "aria-label"?: string;
-  /**
-   * Tooltip to show when this icon is hovered over
-   */
+  /** Ref to the native button rendered when `onClick` is provided. */
+  buttonRef?: Ref<HTMLButtonElement>;
+  /** Controls the expanded state of the native button. */
+  "aria-expanded"?: boolean;
+  /** ID of the element controlled by the native button. */
+  "aria-controls"?: string;
+  /** Tooltip shown when hovering over the icon. */
   tooltip?: string;
-  /**
-   * Test ID for Playwright tests
-   */
+  /** Test ID for Playwright. */
   testid?: string;
 }
 
 /**
  * @autodoc
  * 
- * Displays an icon from the FontAwesome icon set (determined by the `icon` passed in).
+ * Displays either a FontAwesome icon or an SVG asset URL.
  * Accepts additional options such as config and colour.
  * Renders a native button when an onClick handler is provided.
  */
 export function Icon(props: PIcon) {
   const {
-    icon, size, colour, config = "solid", className, onClick, tooltip, testid,
-    disabled, "aria-label": ariaLabel,
+    icon,
+    svg,
+    size,
+    colour,
+    config = "solid",
+    className,
+    onClick,
+    tooltip,
+    testid,
+    disabled,
+    buttonRef,
+    "aria-label": ariaLabel,
+    "aria-expanded": ariaExpanded,
+    "aria-controls": ariaControls,
   } = props;
 
   const prefix = config === "brands" ? "fab" : config === "regular" ? "far" : "fas";
-  const IconContents = (
+  const IconContents = svg ? (
+    <span
+      className="tol-icon-svg"
+      aria-hidden="true"
+      style={getSvgIconStyle(svg, size, colour)}
+    />
+  ) : icon ? (
     <FontAwesomeIcon
       icon={[prefix, icon] as IconProp}
       size={size as SizeProp}
       color={colour}
     />
-  );
+  ) : null;
 
   const contents = tooltip ? (
     <HoverOverlay contents={tooltip}>
@@ -83,8 +95,11 @@ export function Icon(props: PIcon) {
         type="button"
         className={iconClassName}
         onClick={onClick}
+        ref={buttonRef}
         disabled={disabled}
-        aria-label={ariaLabel ?? tooltip ?? icon}
+        aria-label={ariaLabel ?? tooltip ?? icon ?? "Icon"}
+        aria-expanded={ariaExpanded}
+        aria-controls={ariaControls}
         data-testid={testid}
       >
         {contents}

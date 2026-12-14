@@ -5,8 +5,8 @@ SPDX-License-Identifier: MIT
 */
 
 import { useEffect, useState } from "react";
-import { Nav, NavDropdown } from "react-bootstrap";
-import { collectNavigationItems, TNavConfig, IUser, ProfileAvatar } from "..";
+import { NavDropdown } from "react-bootstrap";
+import { Button, collectNavigationItems, TNavConfig, IUser, ProfileAvatar } from "..";
 
 export interface PProfileDropdown {
   /**
@@ -104,17 +104,17 @@ export function ProfileDropdown(props: PProfileDropdown) {
   const dropdownContents = (
     <div className="nav-dropdown-box">
       {collectNavigationItems(navigation)}
-      <Nav.Link
-        className="logout"
-        key="logout"
+      <Button
+        text="Logout"
+        icon="right-from-bracket"
+        type="error"
+        wrapperClassName="tol-ml-sm tol-pt-xs"
         onClick={() => {
           sessionStorage.removeItem("userName");
           sessionStorage.removeItem("photoUrl");
           onLogout();
         }}
-      >
-        Logout
-      </Nav.Link>
+      />
     </div>
   );
 
