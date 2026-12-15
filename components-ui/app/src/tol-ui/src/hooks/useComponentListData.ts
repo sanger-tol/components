@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 */
 
 import { useEffect, useMemo, useState } from "react";
-import { API_METHODS, API_OPERATIONS, buildDataRecords, buildFieldMetaDefaults, useComponentData, useQueryData } from "..";
+import { API_METHODS, API_OPERATIONS, amalgamateRequestedFields, buildDataRecords, buildFieldMetaDefaults, useComponentData, useQueryData } from "..";
 import type { IFieldMeta, IUseComponentData, TCustomDataPointRenderers, TDataObjectListOrNull, TDataRecordList, TsDataSource } from "..";
 
 
@@ -87,6 +87,11 @@ export function useComponentListData({
     enabled: !noFieldsSelected,
   });
 
+  const requestedFields = useMemo(
+    () => fetchedFieldMeta ? amalgamateRequestedFields(fetchedFieldMeta) : [],
+    [fetchedFieldMeta],
+  );
+
   const {
     data: totalSize,
     isLoading: isLoadingTotalSize,
@@ -106,8 +111,8 @@ export function useComponentListData({
     isError,
     error,
   } = useQueryData<TDataObjectListOrNull>(
-    [id, "listPage", JSON.stringify(filter), String(page), String(pageSize), String(sortBy)],
-    () => dataSource.getListPage({ objectType, page, pageSize, filter, sortBy, requestedFields: allAttributes }),
+    [id, "listPage", JSON.stringify(filter), String(page), String(pageSize), String(sortBy), JSON.stringify(requestedFields)],
+    () => dataSource.getListPage({ objectType, page, pageSize, filter, sortBy, requestedFields }),
     {
       enabled: !isLoadingFields && !isLoadingTotalSize && !noFieldsSelected,
       // TODO: Investigate targeted cache invalidation for editable data points.

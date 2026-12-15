@@ -5,6 +5,8 @@
  */
 
 .tol-object-detail {
+  background-color: var(--tol-bg);
+  border-radius: var(--tol-border-radius);
   padding: var(--tol-spacing-sm);
 
   &--columns {

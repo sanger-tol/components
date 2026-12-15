@@ -14,12 +14,8 @@ import {
   DataPoints,
   deepCopy,
   copyToClipboard,
-  PARAM_ATTRIBUTE,
   DEFAULT_ROW_HEIGHT,
   COLLAPSED_ROW_MAX_HEIGHT,
-  getRelationshipNameByField,
-  PARAM_ATTRIBUTE_OBJECT_KEY,
-  SPREAD_OPERATOR,
   getRoleIdsByNames,
   PopUpMessage,
   IUser,
@@ -33,9 +29,6 @@ import {
   updateComponentConfigAndUpsert,
   TABLE_ERROR_ATTRIBUTE_METADATA_NOT_FOUND,
   TABLE_ERROR_FIELD_METADATA_NOT_FOUND,
-  PARAM_TAG_START,
-  PARAM_TAG_END,
-  ORIGIN_OPERATOR,
   optimiseFieldMetaForSave,
   addFilterType,
 } from "..";
@@ -46,7 +39,6 @@ import type {
   ITableData,
   ITableRecord,
   TCustomDataPointRenderers,
-  IFilter,
   TCellHeights,
   ITableConfigSave,
   IDiffState,
@@ -368,93 +360,6 @@ export function copyPageColumnValues(
 
   const copyList = emptyStringsRemoval.join("\n");
   copyToClipboard(copyList);
-}
-
-async function addFieldsFromStringParam(
-  requestedFields: Set<string>,
-  value: unknown,
-  fieldName: string,
-) {
-  if (typeof value !== "string" || !value.includes(PARAM_TAG_START)) return;
-
-  const matches: string[] = value.match(PARAM_ATTRIBUTE) || [];
-
-  // This notation indicates that the cellRenderer is referring to a field on the parent object rather than the current object type. 
-  const refersToParentObject = value.includes(ORIGIN_OPERATOR);
-
-  for (const match of matches) {
-    const relativeAttribute = match
-      .replace(PARAM_TAG_START, "")
-      .replace(PARAM_TAG_END, "")
-      .replace(SPREAD_OPERATOR, "")
-      .replace(PARAM_ATTRIBUTE_OBJECT_KEY, "")
-      .replace(ORIGIN_OPERATOR, "")
-      .trim();
-
-    /*
-     * Ensure any fields used in a cellRenderer (referred to from the objectType the
-     * field is already on) have the relevant relationship prefix added to the field
-     * name so they are requested correctly from the API.
-     * 
-     * e.g. If the fieldName is "relationship.attribute" and the relativeAttribute is "attribute2",
-     *      the requested field should be "relationship.attribute2" rather than just "attribute2".
-     * 
-     * Parent object fields are already on the current object type, so they don't need a relationship prefix.
-     */
-    if (refersToParentObject) {
-      requestedFields.add(relativeAttribute);
-    } else {
-      const relationship = getRelationshipNameByField(fieldName);
-      const field =
-        relationship
-          ? `${relationship}.${relativeAttribute}`
-          : relativeAttribute;
-      if (field) requestedFields.add(field);
-    }
-  }
-}
-
-function addFieldsFromConditionParam(requestedFields: Set<string>, value: unknown) {
-  if (
-    typeof value !== "object" ||
-    value === null ||
-    !("and_" in (value as IFilter))
-  )
-    return;
-
-  const filter = value as IFilter;
-  Object.keys(filter.and_ || {}).forEach((fieldSystemName) => {
-    requestedFields.add(fieldSystemName);
-  });
-}
-
-export async function amalgamateRequestedFields(
-  fieldMeta: IFieldMeta,
-): Promise<string[]> {
-  const requestedFields = new Set<string>(fieldMeta?.order.active || []);
-
-  const dataWithDefaults = fieldMeta?.dataWithDefaults || {};
-  for (const [fieldName, meta] of Object.entries<any>(dataWithDefaults)) {
-    // Check if the field is a custom field which won't be on the api
-    if (meta?.custom === true) {
-      requestedFields.delete(fieldName);
-      continue;
-    }
-
-    const cellRenderer = meta?.cellRenderer;
-    const props = cellRenderer?.props || {};
-
-    for (const value of Object.values(props)) {
-      await addFieldsFromStringParam(
-        requestedFields,
-        value,
-        fieldName,
-      );
-      addFieldsFromConditionParam(requestedFields, value);
-    }
-  }
-
-  return Array.from(requestedFields);
 }
 
 /**

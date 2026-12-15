@@ -4,8 +4,18 @@ SPDX-FileCopyrightText: 2026 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import { DataPoints, deepCopy } from "..";
-import type { IFieldMeta, IRecordRange, TField, TCellRenderer, TCustomDataPointRenderers, TDataObjectListOrNull, TDataRecord, TsDataSource, TDataRecordList } from "..";
+import {
+  DataPoints,
+  deepCopy,
+  getRelationshipNameByField,
+  ORIGIN_OPERATOR,
+  PARAM_ATTRIBUTE,
+  PARAM_ATTRIBUTE_OBJECT_KEY,
+  PARAM_TAG_END,
+  PARAM_TAG_START,
+  SPREAD_OPERATOR,
+} from "..";
+import type { IFieldMeta, IFilter, IRecordRange, TField, TCellRenderer, TCustomDataPointRenderers, TDataObjectListOrNull, TDataRecord, TsDataSource, TDataRecordList } from "..";
 
 /** Resolves the default data point renderer for an attribute's Python type. */
 export function addDefaultDataPointRenderer(type?: string): TCellRenderer {
@@ -59,6 +69,89 @@ export function getField(fields: IFieldMeta, attribute: string): TField | undefi
   const configured = fields.data?.[attribute];
   if (!defaults && !configured) return undefined;
   return { ...defaults, ...configured };
+}
+
+/**
+ * Adds fields referenced by a renderer template string to the API request set.
+ * Resolves relative attributes against the renderer field's relationship, unless
+ * the template explicitly references the parent object.
+ *
+ * @param requestedFields - Set of API fields to add dependencies to.
+ * @param value - Renderer property value to inspect for template parameters.
+ * @param fieldName - Field that owns the renderer, used to resolve relationship paths.
+ */
+function addFieldsFromStringParam(
+  requestedFields: Set<string>,
+  value: unknown,
+  fieldName: string,
+): void {
+  if (typeof value !== "string" || !value.includes(PARAM_TAG_START)) return;
+
+  const matches: string[] = value.match(PARAM_ATTRIBUTE) || [];
+  const refersToParentObject = value.includes(ORIGIN_OPERATOR);
+
+  for (const match of matches) {
+    const relativeAttribute = match
+      .replace(PARAM_TAG_START, "")
+      .replace(PARAM_TAG_END, "")
+      .replace(SPREAD_OPERATOR, "")
+      .replace(PARAM_ATTRIBUTE_OBJECT_KEY, "")
+      .replace(ORIGIN_OPERATOR, "")
+      .trim();
+
+    if (refersToParentObject) {
+      requestedFields.add(relativeAttribute);
+    } else {
+      const relationship = getRelationshipNameByField(fieldName);
+      const field = relationship ? `${relationship}.${relativeAttribute}` : relativeAttribute;
+      if (field) requestedFields.add(field);
+    }
+  }
+}
+
+/**
+ * Adds fields referenced by an `and_` condition object to the API request set.
+ *
+ * @param requestedFields - Set of API fields to add dependencies to.
+ * @param value - Renderer property value to inspect for condition fields.
+ */
+function addFieldsFromConditionParam(requestedFields: Set<string>, value: unknown): void {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("and_" in (value as IFilter))
+  ) return;
+
+  const filter = value as IFilter;
+  Object.keys(filter.and_ || {}).forEach((fieldSystemName) => {
+    requestedFields.add(fieldSystemName);
+  });
+}
+
+/**
+ * Adds fields referenced by active cell-renderer templates and conditions to the API request fields.
+ *
+ * @param fieldMeta - The field metadata describing active fields and their renderers.
+ * @returns Unique API field paths required to render the configured fields.
+ */
+export function amalgamateRequestedFields(fieldMeta: IFieldMeta): string[] {
+  const requestedFields = new Set<string>(fieldMeta?.order?.active || []);
+  const dataWithDefaults = fieldMeta?.dataWithDefaults || {};
+
+  for (const [fieldName, meta] of Object.entries<any>(dataWithDefaults)) {
+    if (meta?.custom === true) {
+      requestedFields.delete(fieldName);
+      continue;
+    }
+
+    const props = meta?.cellRenderer?.props || {};
+    for (const value of Object.values(props)) {
+      addFieldsFromStringParam(requestedFields, value, fieldName);
+      addFieldsFromConditionParam(requestedFields, value);
+    }
+  }
+
+  return Array.from(requestedFields);
 }
 
 /**
