@@ -6,8 +6,8 @@ SPDX-License-Identifier: MIT
 
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { FormLabel } from "../../tol-ui/src/forms/FormLabel";
-import { FormOptionsContext } from "../../tol-ui/src/forms/FormOptionsContext";
+import { FormLabel } from "../../tol-ui/src/forms/core/FormLabel";
+import { FormOptionsContext } from "../../tol-ui/src/contexts/form-options.context";
 
 describe("read-only field labels", () => {
   test.each([undefined, null, "", [], {}, { first: "" }])(
