@@ -11,6 +11,7 @@ SPDX-License-Identifier: MIT
 15-12-26
 
 - The ability to have Boards on any app
+- Genome Note Search list view (TOLP-10011) bug fixes
 
 ## tol-ui `6.8.2`
 

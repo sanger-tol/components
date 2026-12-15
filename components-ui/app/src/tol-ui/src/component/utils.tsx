@@ -73,8 +73,6 @@ export function getField(fields: IFieldMeta, attribute: string): TField | undefi
 
 /**
  * Adds fields referenced by a renderer template string to the API request set.
- * Resolves relative attributes against the renderer field's relationship, unless
- * the template explicitly references the parent object.
  *
  * @param requestedFields - Set of API fields to add dependencies to.
  * @param value - Renderer property value to inspect for template parameters.
