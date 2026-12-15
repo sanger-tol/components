@@ -32,6 +32,28 @@ import { findDropdownByTitle, findLinkByText } from "./utils";
 const navConfigWithDefaults: TNavConfig = mergeAndNormaliseNavConfig(navInputConfigMock, getSystemDefaultNavConfig(true), null);
 
 describe("getSystemDefaultNavConfig function", () => {
+  test("Incoming navigation overrides defaults without duplicating order entries", () => {
+    const navigation = mergeAndNormaliseNavConfig(
+      getSystemDefaultNavConfig(),
+      {
+        data: {
+          Callback: {
+            access: "public",
+            path: {
+              pageElementReference: "callback",
+              route: "/custom-callback",
+            },
+          },
+        },
+        order: ["Callback"],
+      },
+      null,
+    );
+
+    expect(navigation.data.Callback.path?.["route"]).toBe("/custom-callback");
+    expect(navigation.order).toEqual(["Callback"]);
+  });
+
   test("Check explicit routes aren't overwritten", () => {
     // Public page route check
     expect(navConfigWithDefaults.data["Public Page"].path?.["route"]).toEqual("/");

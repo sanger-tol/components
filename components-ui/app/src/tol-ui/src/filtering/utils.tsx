@@ -17,6 +17,8 @@ import {
   TFilterOrUndefined,
   IComponent,
   IFilterWithRequiredAnd,
+  IFilterInputType,
+  FILTER_CARDINALITY_THRESHOLD,
 } from "..";
 
 
@@ -763,4 +765,25 @@ export function shouldDisableDateOutsideBounds(
     return true;
   }
   return false;
+}
+
+/**
+ * Resolves the filter input type from Python attribute metadata.
+ * @param type - Python type of the attribute.
+ * @param cardinality - Number of distinct attribute values.
+ * @returns The filter input type to use.
+ */
+export function addFilterType(
+  type?: string,
+  cardinality?: number,
+): IFilterInputType {
+  if (
+    type === "str" &&
+    cardinality &&
+    cardinality < FILTER_CARDINALITY_THRESHOLD
+  ) {
+    return "multi";
+  }
+  if (type === "double") return "float";
+  return type as IFilterInputType;
 }

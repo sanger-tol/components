@@ -37,7 +37,6 @@ import {
   MyBoards,
   mergeNavConfigs,
   TsDataSource,
-  TDataObjectOrNull,
   PopUpMessage,
   WEB_APP,
   LoadingContent,
@@ -49,10 +48,17 @@ import {
   UserProfile,
   IUserProfileAdditionalConfigs,
   AppContextProvider,
+  setUpAllowedDataspaces,
+  setUpDefaultDataspace,
   PFooter,
   IMobileOptions,
   IUserProfileFunctions,
-  AI_ASSISTANT_NAME
+  AI_ASSISTANT_NAME,
+  WEB_APP_DATA_SOURCE_INSTANCE,
+  TDataObjectListOrNull,
+  DATA_SOURCE_INSTANCE,
+  getFieldByName,
+  handleExpiredSignatureError,
 } from "..";
 
 export interface PSmartApp {
@@ -98,10 +104,6 @@ export interface PSmartApp {
    */
   register?: boolean;
   /**
-   * Whether boards can be configured for other apps.
-   */
-  configurableBoards?: boolean;
-  /**
    * An optional custom callback URL for authentication.
    */
   customCallbackUrl?: string;
@@ -143,7 +145,6 @@ export function SmartApp(props: PSmartApp) {
     brand,
     login = true,
     register = false,
-    configurableBoards = false,
     routePrefix,
     footer,
     profileFormConfigs,
@@ -157,19 +158,21 @@ export function SmartApp(props: PSmartApp) {
   const [fetchedNavigation, setFetchedNavigation] = useState<TNavConfig>();
   const [fetchedProfileNavigation, setFetchedProfileNavigation] =
     useState<TNavConfig>();
+  const [defaultDataspace, setDefaultDataspace] = useState<TsDataSource | undefined>();
+  const [allowedDataspaces, setAllowedDataspaces] = useState<TsDataSource[] | undefined>();
 
   const [queryClientToUse] = useState(() => queryClient ?? new QueryClient());
   const [assistantLauncherHost, setAssistantLauncherHost] = useState<HTMLDivElement | null>(null);
   const assistantSessionKey = `tol-${AI_ASSISTANT_NAME}:${JSON.stringify([id, user?.id ?? null])}`;
 
   // Combines the system defaults and incoming config
-  const defaultNavigation = mergeNavConfigs(
+  const baseNavigation = mergeNavConfigs(
     props.navigation,
-    getSystemDefaultNavConfig(configurableBoards),
+    getSystemDefaultNavConfig(),
   );
-  const defaultProfileNavigation = mergeNavConfigs(
+  const baseProfileNavigation = mergeNavConfigs(
     props.profileNavigation,
-    getProfileDefaultNavConfig(configurableBoards),
+    getProfileDefaultNavConfig(),
   );
 
   useEffect(() => {
@@ -182,30 +185,50 @@ export function SmartApp(props: PSmartApp) {
     // If no id provided, skip fetching and just use local config
     if (!id) {
       setTimeout(() => setGlobalLoading(false), 100);
-      return;
+      throw Error("No web app ID provided");
     }
 
     configDataSource
-      .getOne({
-        objectType: WEB_APP,
-        id,
+      .getListPage({
+        objectType: WEB_APP_DATA_SOURCE_INSTANCE,
+        filter: {
+          and_: {
+            [`${WEB_APP}.id`]: { eq: { value: id } }
+          }
+        },
+        requestedFields: [
+          "default_data_source_instance",
+          `${WEB_APP}.navigation`,
+          `${WEB_APP}.profile_navigation`,
+          `${DATA_SOURCE_INSTANCE}.id`,
+          `${DATA_SOURCE_INSTANCE}.ui_api_details`,
+        ],
       })
-      .then((obj: TDataObjectOrNull) => {
-        setFetchedNavigation(obj?.navigation);
-        setFetchedProfileNavigation(obj?.profile_navigation);
-
-        // If nav not found the object will be null
-        if (!obj) {
-          throw Error(`No configuration found for web app with id: ${id}`);
-        }
+      .then(async (objs: TDataObjectListOrNull) => {
+        if (!objs) throw Error(`No configuration found for web app with id: ${id}`);
+        setFetchedNavigation(
+          getFieldByName(objs[0], `${WEB_APP}.navigation`)
+        );
+        setFetchedProfileNavigation(
+          getFieldByName(objs[0], `${WEB_APP}.profile_navigation`)
+        );
+        setDefaultDataspace(
+          setUpDefaultDataspace(objs)
+        );
+        setAllowedDataspaces(
+          await setUpAllowedDataspaces(objs)
+        );
       })
       .catch((error) => {
         console.error(error);
-        PopUpMessage({
-          type: "warning",
-          message:
-            "Failed to fetch navigation configuration. Only using defaults.",
-        });
+        const sessionExpired = handleExpiredSignatureError(error, setToken, setUser);
+        if (!sessionExpired) {
+          PopUpMessage({
+            type: "warning",
+            message:
+              "Failed to fetch navigation configuration. Only using defaults.",
+          });
+        }
       })
       .finally(() => {
         // Small delay as loading screen can feel abrupt if it disappears immediately
@@ -214,28 +237,28 @@ export function SmartApp(props: PSmartApp) {
   }, [configDataSource, id]);
 
   const navigation = mergeAndNormaliseNavConfig(
+    baseNavigation,
     fetchedNavigation,
-    defaultNavigation,
     user,
     routePrefix,
   );
   const profileNavigation = mergeAndNormaliseNavConfig(
+    baseProfileNavigation,
     fetchedProfileNavigation,
-    defaultProfileNavigation,
     user,
     routePrefix,
   );
 
   const routeNavigation = mergeAndNormaliseNavConfig(
+    baseNavigation,
     fetchedNavigation,
-    defaultNavigation,
     user,
     routePrefix,
     false,
   );
   const routeProfileNavigation = mergeAndNormaliseNavConfig(
+    baseProfileNavigation,
     fetchedProfileNavigation,
-    defaultProfileNavigation,
     user,
     routePrefix,
     false,
@@ -288,57 +311,62 @@ export function SmartApp(props: PSmartApp) {
   );
 
   return (
-    <AppContextProvider navConfig={navigation}>
+    <AppContextProvider
+      id={id}
+      navConfig={navigation}
+      defaultDataspace={defaultDataspace}
+      allowedDataspaces={allowedDataspaces}
+    >
       <div id="tol-smart-app-background">
-      <QueryClientProvider client={queryClientToUse}>
-        <AuthProvider
-          value={{
-            token,
-            setToken,
-            user,
-            setUser,
-          }}
-        >
-          <GlobalLoadingProvider
+        <QueryClientProvider client={queryClientToUse}>
+          <AuthProvider
             value={{
-              globalLoading,
-              setGlobalLoading,
+              token,
+              setToken,
+              user,
+              setUser,
             }}
           >
-            <Router>
-              <Navigation {...navProps} assistantLauncherRef={setAssistantLauncherHost} />
-              <div className="tol-smart-app">
-                <div className="tol-smart-app-content">
-                  {/* Switch also needs loading screen to ensure smooth transition */}
-                  {LoadingScreen}
-                  {!globalLoading && (
-                    <>
-                      <Switch>
-                        {collectRoutes(
-                          mergedNavigation,
-                          pageElements,
-                          configDataSource,
-                          actionsDataSource,
-                        )}
-                        <ReactRouter
-                          path={URL_PATHS.PAGE_NOT_FOUND}
-                          component={() => <PageNotFound />}
-                        />
-                        <ReactRouter path="*">
-                          <Redirect to={URL_PATHS.PAGE_NOT_FOUND} />
-                        </ReactRouter>
-                      </Switch>
-                    </>
-                  )}
+            <GlobalLoadingProvider
+              value={{
+                globalLoading,
+                setGlobalLoading,
+              }}
+            >
+              <Router>
+                <Navigation {...navProps} assistantLauncherRef={setAssistantLauncherHost} />
+                <div className="tol-smart-app">
+                  <div className="tol-smart-app-content">
+                    {/* Switch also needs loading screen to ensure smooth transition */}
+                    {LoadingScreen}
+                    {!globalLoading && (
+                      <>
+                        <Switch>
+                          {collectRoutes(
+                            mergedNavigation,
+                            pageElements,
+                            configDataSource,
+                            actionsDataSource,
+                          )}
+                          <ReactRouter
+                            path={URL_PATHS.PAGE_NOT_FOUND}
+                            component={() => <PageNotFound />}
+                          />
+                          <ReactRouter path="*">
+                            <Redirect to={URL_PATHS.PAGE_NOT_FOUND} />
+                          </ReactRouter>
+                        </Switch>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <Footer {...footer} />
-              <AiAssistant key={assistantSessionKey} sessionKey={assistantSessionKey} adapter={props.assistantAdapter} launcherHost={assistantLauncherHost} />
-            </Router>
-          </GlobalLoadingProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </div>
+                <Footer {...footer} />
+                <AiAssistant key={assistantSessionKey} sessionKey={assistantSessionKey} adapter={props.assistantAdapter} launcherHost={assistantLauncherHost} />
+              </Router>
+            </GlobalLoadingProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </div>
     </AppContextProvider>
   );
 }

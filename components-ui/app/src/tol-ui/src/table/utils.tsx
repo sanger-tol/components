@@ -36,7 +36,8 @@ import {
   PARAM_TAG_START,
   PARAM_TAG_END,
   ORIGIN_OPERATOR,
-  optimiseFieldMetaForSave
+  optimiseFieldMetaForSave,
+  addFilterType,
 } from "..";
 import type {
   TsDataSource,
@@ -154,12 +155,6 @@ export async function getIsManyByField(
   return Object.fromEntries(entries);
 }
 
-function addRemoteFilterType(type?: string, cardinality?: number) {
-  if (cardinality && cardinality < 50 && type === "str") return "multi";
-  if (type === "double") return "float";
-  return type;
-}
-
 function sortFieldsByRename(fieldMeta: IFieldMeta) {
   if (!fieldMeta || !fieldMeta.order.inactive) return;
   return fieldMeta.order.inactive.sort((a, b) => {
@@ -181,7 +176,7 @@ export function addDefaultsFromEntityMeta(
   if (!fieldMeta.dataWithDefaults) fieldMeta.dataWithDefaults = {};
   const defaults = {
     cellRenderer: addDefaultDataPointRenderer(meta.python_type),
-    filter: addRemoteFilterType(meta.python_type, meta.cardinality),
+    filter: addFilterType(meta.python_type, meta.cardinality),
     rename: meta.display_name || normaliseCaps(key),
     sort: true,
     type: meta.python_type,

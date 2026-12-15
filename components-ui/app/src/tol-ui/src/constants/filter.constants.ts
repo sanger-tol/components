@@ -43,3 +43,5 @@ export const RELATIONSHIP_TRANSLATION = {
 
 export const RELATIONSHIP_PATH_PLACEHOLDER = "Select a relationship to start building the path";
 export const TRANSLATOR_DISABLED_TEXT = "Translators are disabled for this Zone. You can only configure them when the Zone above can pass filters down and this Zone is not excluding incoming filters.";
+
+export const FILTER_CARDINALITY_THRESHOLD = 250;

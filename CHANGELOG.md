@@ -6,6 +6,12 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `7.0.0`
+
+15-12-26
+
+- The ability to have Boards on any app
+
 ## tol-ui `6.8.2`
 
 10-12-26

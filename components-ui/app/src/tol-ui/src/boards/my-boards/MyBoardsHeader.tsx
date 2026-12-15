@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { useState } from "react";
 import { useHistory } from "react-router-dom";
 import {
   BOARD_ENTITIES,
@@ -15,11 +16,13 @@ import {
   API_METHODS,
   PopUpMessage,
   BOARD_MESSAGE_TEXT,
+  useApp,
 } from "../..";
-import { useState } from "react";
+
 
 export function MyBoardsHeader(props: PBoard) {
   const { boardDataSource } = props;
+  const { id } = useApp();
 
   const history = useHistory();
   const [loading, setLoading] = useState(false);
@@ -29,7 +32,7 @@ export function MyBoardsHeader(props: PBoard) {
       .custom({
         method: API_METHODS.POST,
         resource: BOARDS_API.OPERATIONS.CREATE_BOARD,
-        body: {}
+        body: { web_app: id }
       })
       .then((res) => {
         const { id } = res.data;
@@ -63,7 +66,7 @@ export function MyBoardsHeader(props: PBoard) {
           disabled={loading}
         />
       </div>
-      <h1>{MY_BOARDS_TITLE}</h1>
+      <h3>{MY_BOARDS_TITLE}</h3>
       <p>{MY_BOARDS_SUB_TITLE}</p>
     </div>
   );
