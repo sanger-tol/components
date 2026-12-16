@@ -29,6 +29,10 @@ export interface IUseFormData<T> {
    */
   objectType: string;
   /**
+   * Optional record ID for updates. Otherwise the submitted form data's ID is used.
+   */
+  id?: string;
+  /**
    * Optional filter to apply when fetching the form data.
    */
   andFilter?: IAndAttributes;
@@ -69,6 +73,7 @@ export const useFormData = <T>(params: IUseFormData<T>) => {
     formName,
     dataSource,
     objectType,
+    id,
     andFilter,
     successMessage,
     errorMessage,
@@ -104,7 +109,7 @@ export const useFormData = <T>(params: IUseFormData<T>) => {
 
   const { mutate: updateFormData } = useMutation({
     mutationFn: (formData: T) =>
-      upsertFormData<T>(dataSource, objectType, formData, user?.id),
+      upsertFormData<T>(dataSource, objectType, formData, id),
     onSuccess: (saved) => {
       // Keep writer and reader in sync by updating the exact query key used above.
       queryClient.setQueryData(queryKey, saved);

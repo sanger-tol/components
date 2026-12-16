@@ -12,6 +12,7 @@ import {
   FormComponentWrapper,
   FormDatetime,
   FormMarkdown,
+  FormNumberField,
   FormTags,
   FormTextArea,
   FormTextField,
@@ -26,6 +27,7 @@ import {
   isEmptyFieldValue,
   isReadOnlyStatus,
   isRecord,
+  resolveFormOptions,
 } from "../..";
 import type {
   IAutocompleteField,
@@ -38,6 +40,7 @@ import type {
   IFormValueSource,
   IMarkdownField,
   IMultipleselectField,
+  INumberField,
   ISingleselectField,
   ISingleselectcustomoptionField,
   ISubformField,
@@ -123,6 +126,20 @@ export function renderFormField(
           placeholder={placeholder}
           value={fieldValue ?? ""}
           onChange={(value: any) => setFieldValue(value)}
+          errorText={errorText}
+        />
+      );
+    case "number":
+    case "integer":
+      const numberField = field as INumberField;
+      return (
+        <FormNumberField
+          {...numberField}
+          id={controlId}
+          readOnly={readOnly}
+          placeholder={placeholder}
+          value={fieldValue ?? null}
+          onChange={(value: number | null) => setFieldValue(value)}
           errorText={errorText}
         />
       );
@@ -229,16 +246,26 @@ export function renderFormField(
         );
       }
     case "multipleselect":
-      const multipleselectField = field as IMultipleselectField;
+      const { optionsFrom, ...selectProps } = field as IMultipleselectField;
       const multipleSelectValue = fieldValue;
+
+      let data = selectProps.data;
+
+      if (optionsFrom) {
+        data = resolveFormOptions(source.data, optionsFrom);
+      } else {
+        data = [];
+      }
+
       return (
         <MultipleSelect
-          {...multipleselectField}
+          {...selectProps}
+          data={data}
           id={controlId}
           disabled={Boolean(
             readOnly ||
-            multipleselectField.disabled ||
-            multipleselectField.disabledWhen?.(context.formData),
+            selectProps.disabled ||
+            selectProps.disabledWhen?.(context.formData),
           )}
           readOnly={readOnly}
           placeholder={placeholder}

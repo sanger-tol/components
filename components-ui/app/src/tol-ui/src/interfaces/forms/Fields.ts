@@ -145,6 +145,22 @@ export interface IPasswordField extends Omit<ITextField, "type"> {
   type: "password";
 }
 
+/** Configuration for a numeric input. Values are stored as numbers, or `null` when empty. */
+export interface INumberField extends IFormComponent {
+  /** `"integer"` only accepts whole numbers; `"number"` also accepts decimals. */
+  type: "number" | "integer";
+  /** Smallest allowed value (inclusive). Values below it are clamped on blur. */
+  min?: number;
+  /** Largest allowed value (inclusive). Values above it are clamped on blur. */
+  max?: number;
+  /** Amount added or removed by the step buttons and arrow keys. Defaults to 1. */
+  step?: number;
+  /** Unit shown after the input, e.g. "Mb". */
+  unit?: string;
+  /** Whether the mouse wheel changes the value while focused. Defaults to false. */
+  scrollable?: boolean;
+}
+
 /** Configuration for a country picker. */
 export interface ICountryselectField extends IFormComponent {
   /** Identifies this field as a country picker. */
@@ -312,6 +328,8 @@ export interface IMultipleselectField extends IFormComponent {
   onExiting?: any;
   /** Groups options by the named property. */
   groupBy?: string;
+  /** Builds options from form records instead of static data. */
+  optionsFrom?: IFormOptionsFrom;
 }
 
 /** Configuration for a markdown field. */
@@ -376,4 +394,16 @@ export interface IToggleFormField extends IFormComponent {
   type: "toggle";
   /** The initial checked state of the toggle. */
   defaultChecked?: boolean;
+}
+
+/** Builds selection options from records in the current form data. */
+export interface IFormOptionsFrom {
+  /** Path from the form root to the source records. */
+  path: string[];
+  /** Record property containing the stable option value. */
+  valueField: string;
+  /** Record properties combined to produce the displayed label. */
+  labelFields: string[];
+  /** Label shown when every label field is empty. Defaults to "Untitled". */
+  emptyLabel?: string;
 }

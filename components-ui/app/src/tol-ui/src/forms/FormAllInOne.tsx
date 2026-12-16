@@ -29,6 +29,7 @@ import {
   Icon,
   useExpandedSubformItems,
   useSubformDrawer,
+  initialisedRecordIdentities,
 } from "..";
 
 import type {
@@ -66,6 +67,8 @@ export interface PFormAllInOne<
   contentHeader?: React.ReactNode;
   /** Shown below the scroll container. Requires `options.scrollNav`. */
   footer?: React.ReactNode;
+  /** Callback invoked when form data changes. */
+  onChange?: (formData: Record<string, unknown>) => void;
 }
 
 /** Renders a configured form with optional search-first lookup and manual-entry controls. */
@@ -91,7 +94,13 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
   const initialSnapshotRef = useRef<Record<string, any>>({});
   const onUnsavedChangesRef = useRef(props.onUnsavedChanges);
   const formRef = useRef<any>(null);
+  const onChangeRef = useRef(props.onChange);
+  const initialSourceRef = useRef<Record<string, unknown> | undefined>(
+    undefined,
+  );
+
   onUnsavedChangesRef.current = props.onUnsavedChanges;
+  onChangeRef.current = props.onChange;
 
   const defaultModel = Schema.Model({});
   const formLocked = formConfig.options?.locked ?? false;
@@ -113,10 +122,23 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
   const unsectionedFields = fields.filter((field) => !field.section);
 
   useEffect(() => {
-    const nextSnapshot = createInitialDataSnapshot(formConfig, initialData);
+    const nextSource = createInitialDataSnapshot(formConfig, initialData);
+
+    const sourceUnchanged =
+      initialSourceRef.current !== undefined &&
+      deepestEqual(nextSource, initialSourceRef.current);
+
+    const nextSnapshot = initialisedRecordIdentities(
+      formConfig,
+      sourceUnchanged ? initialSnapshotRef.current : nextSource,
+    );
+
+    initialSourceRef.current = nextSource;
+
     if (deepestEqual(nextSnapshot, initialSnapshotRef.current)) {
       return;
     }
+
     initialSnapshotRef.current = nextSnapshot;
     setFormData(nextSnapshot);
   }, [formConfig, initialData]);
@@ -140,6 +162,10 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
     hasUnsavedChanges.current = hasChanges;
     onUnsavedChangesRef.current?.(hasChanges);
   }, [modifiedFields]);
+
+  useEffect(() => {
+    onChangeRef.current?.(formData);
+  }, [formData]);
 
   // Updates a nested field and tracks changes under its top-level field.
   const handleFieldInputChange = (path: TFormFieldPath, value: unknown) => {
@@ -172,10 +198,13 @@ export function FormAllInOne<TResult extends object = Record<string, unknown>>(
 
   // Merges a search result into the form and treats it as the new starting point.
   const handleSearchResult = (result: TResult) => {
-    const nextFormData = {
-      ...initialSnapshotRef.current,
-      ...(result as Record<string, unknown>),
-    };
+    const nextFormData = initialisedRecordIdentities(
+      formConfig,
+      createInitialDataSnapshot(formConfig, {
+        ...initialSnapshotRef.current,
+        ...result,
+      }),
+    );
     initialSnapshotRef.current = nextFormData;
     setFormData(nextFormData);
     setModifiedFields({});

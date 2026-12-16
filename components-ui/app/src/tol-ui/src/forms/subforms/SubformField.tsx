@@ -10,11 +10,12 @@ import {
   ConfirmationModal,
   FormComponentWrapper,
   countSubformFields,
-  createInitialDataSnapshot,
+  createInitialSubformItem,
   getValueAtPath,
-  isEmptyFieldValue,
+  isEmptyFormItem,
   isRecord,
   DEFAULT_DRAWER_THRESHOLD_LIMIT,
+  canRemoveReferencedItem,
 } from "../..";
 import type {
   IFormValueSource,
@@ -103,7 +104,17 @@ export function SubformField(props: PSubformField) {
       </div>
     ));
 
+  const canRemove = (index: number) =>
+    canRemoveReferencedItem(
+      source.data,
+      items[index],
+      field.identity,
+      field.referencedBy ?? [],
+    );
+
   const removeItem = (index: number) => {
+    if (!canRemove(index)) return;
+
     controls.removeItem(path, index);
     onChange(items.filter((_item, itemIndex) => itemIndex !== index));
   };
@@ -114,7 +125,15 @@ export function SubformField(props: PSubformField) {
       outline
       icon="trash"
       disabled={!canRemoveItems}
-      onClick={() => setPendingRemovalIndex(index)}
+      onClick={() => {
+        if (!canRemove(index)) return;
+
+        if (isEmptyFormItem(field.fields, items[index])) {
+          removeItem(index);
+        } else {
+          setPendingRemovalIndex(index);
+        }
+      }}
     />
   );
 
@@ -167,10 +186,10 @@ export function SubformField(props: PSubformField) {
     >
       {items.map((item, index) => {
         const itemPath: TFormFieldPath = [...path, index];
-        // Empty items stay open, since there's nothing to summarise yet
+
         const showSummaryCard =
           field.summary &&
-          !isEmptyFieldValue(item) &&
+          !isEmptyFormItem(field.fields, item) &&
           !controls.isItemExpanded(itemPath);
 
         return (
@@ -201,7 +220,7 @@ export function SubformField(props: PSubformField) {
                     <Button
                       icon="check"
                       text="Done"
-                      disabled={isEmptyFieldValue(item)}
+                      disabled={isEmptyFormItem(field.fields, item)}
                       onClick={() => controls.setItemExpanded(itemPath, false)}
                     />
                   ))}
@@ -217,10 +236,7 @@ export function SubformField(props: PSubformField) {
           controls.setItemExpanded([...path, items.length], true);
         }
 
-        onChange([
-          ...items,
-          createInitialDataSnapshot({ fields: field.fields }),
-        ]);
+        onChange([...items, createInitialSubformItem(field)]);
       })}
     </div>
   );
@@ -255,7 +271,7 @@ export function SubformField(props: PSubformField) {
       </FormComponentWrapper>
       <ConfirmationModal
         open={pendingRemovalIndex !== null}
-        setOpen={(open) => {
+        setOpen={(open: boolean) => {
           if (!open) {
             setPendingRemovalIndex(null);
           }
