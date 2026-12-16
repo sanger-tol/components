@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
+import { isRecord, RECORD_IDENTITY_ERRORS } from "../..";
 import type {
   IAndAttributes,
   IFormConfig,
@@ -94,7 +95,7 @@ export async function normaliseFormData(
 ): Promise<TUserProfileFormDataOrNull> {
   if (!formData) return null;
 
-  const attributes: any = {};
+  const attributes: any = { id: formData.id };
   await dataSource.getEntityMeta().then((em) => {
     Object.keys(em.flatAttributes[objectType]).map((attribute: any) => {
       attributes[attribute] = formData[attribute] ?? null;
@@ -151,8 +152,8 @@ export async function fetchFormData<T>(
 /**
  * Upserts a form record and converts the saved result into a normalised form-data object.
  *
- * By default this submits the provided `data` as an upsert payload for the
- * target `objectType`, optionally scoped to an existing `id`, then normalises
+ * By default this separates the root record ID from `data` and submits the
+ * remaining attributes for the target `objectType`, then normalises
  * the first returned record. A custom `fetchFn` may be supplied to override the
  * persistence step while preserving the same normalisation behavior.
  *
@@ -160,7 +161,7 @@ export async function fetchFormData<T>(
  * @param dataSource - The datasource used to persist and normalise the record.
  * @param objectType - The entity type to upsert.
  * @param data - The form data to persist.
- * @param id - Optional record identifier for updating an existing entity.
+ * @param id - Optional record identifier overriding the root ID in `data`.
  * @param fetchFn - Optional custom persistence implementation.
  * @returns A promise resolving to the normalised saved form-data object.
  */
@@ -176,13 +177,28 @@ export async function upsertFormData<T>(
 
   const fetch = fetchFn
     ? () => fetchFn(dataSource)
-    : () =>
-        dataSource.upsert({
+    : () => {
+        if (!isRecord(data)) return Promise.reject();
+
+        const formValues: Record<string, unknown> = data;
+        const { id: recordId, ...attributes } = formValues;
+        const resourceId = id ?? recordId;
+
+        if (
+          resourceId !== undefined &&
+          resourceId !== null &&
+          !(typeof resourceId === "string" && resourceId.trim() !== "") &&
+          !(typeof resourceId === "number" && Number.isFinite(resourceId))
+        ) {
+          throw new TypeError(RECORD_IDENTITY_ERRORS.INVALID_ID);
+        }
+
+        return dataSource.upsert({
           payload: [
             {
-              ...(id && { id }),
+              ...(resourceId != null && { id: resourceId }),
               type: objectType,
-              attributes: data,
+              attributes,
             },
           ],
           objectType: objectType,
@@ -190,6 +206,7 @@ export async function upsertFormData<T>(
           // with existing values (which otherwise silently prevents clearing them out).
           params: { merge_collections: false },
         });
+      };
 
   return (await fetch().then(async (data: TDataObjectListOrNull) => {
     return (await normaliseFormData(
