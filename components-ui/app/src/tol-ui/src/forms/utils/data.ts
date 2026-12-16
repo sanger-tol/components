@@ -6,11 +6,13 @@ SPDX-License-Identifier: MIT
 
 import type React from "react";
 import {
+  FORM_OPTION_EMPTY_LABEL,
   MESSAGE_TYPE,
   PopUpMessage,
   RECORD_IDENTITY_ERRORS,
   UNABLE_TO_CHECK,
 } from "../..";
+import { toFormNumber } from "./number";
 import type {
   IFieldMapping,
   IFormConfig,
@@ -209,6 +211,11 @@ export function createInitialDataSnapshot<T>(
         : existing === undefined && field.defaultChecked
           ? field.defaultChecked
           : [];
+    } else if (
+      (field.type === "number" || field.type === "integer") &&
+      !field.multiple
+    ) {
+      initialData[field.name] = toFormNumber(existing);
     } else if (field.type === "multipleselect" || field.type === "tag") {
       initialData[field.name] = Array.isArray(existing) ? existing : [];
     } else if (field.type === "subform") {
@@ -457,7 +464,12 @@ export function resolveFormOptions(
   data: Record<string, unknown>,
   optionsFrom: IFormOptionsFrom,
 ): IMultiSelectData[] {
-  const { path, valueField, labelFields } = optionsFrom;
+  const {
+    path,
+    valueField,
+    labelFields,
+    emptyLabel = FORM_OPTION_EMPTY_LABEL,
+  } = optionsFrom;
   const records = getValueAtPath(data, path);
 
   if (records === undefined) return [];
@@ -507,7 +519,7 @@ export function resolveFormOptions(
 
     return {
       value,
-      label: label || value,
+      label: label || emptyLabel,
     };
   });
 }

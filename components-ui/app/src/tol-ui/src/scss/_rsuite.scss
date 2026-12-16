@@ -61,6 +61,13 @@
     border-radius: var(--tol-border-radius) !important;
   }
 
+  .rs-input-number-btn-group-vertical:last-child {
+    border-radius: 0 calc(var(--tol-border-radius) - 1px)
+      calc(var(--tol-border-radius) - 1px) 0 !important;
+    overflow: hidden;
+    margin-right: var(--tol-spacing-xs);
+  }
+
   .rs-input,
   .rs-input-group {
     @include body-font;
