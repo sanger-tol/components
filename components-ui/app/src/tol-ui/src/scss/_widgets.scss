@@ -13,9 +13,19 @@
   margin: 5px;
   border: var(--tol-border-grey-subtle);
 
-  h2, p {
+  h2,
+  p {
     margin: 0;
   }
+}
+
+.tol-widget-section {
+  box-sizing: border-box;
+  height: 100%;
+  border: var(--tol-border-grey-subtle);
+  border-radius: var(--tol-border-radius-lg);
+  padding: var(--tol-spacing-sm);
+  background-color: var(--tol-form-bg);
 }
 
 .tol-placeholder {
@@ -56,7 +66,7 @@
     color: var(--tol-emphasis);
   }
 
-  &.message-top > div {
+  &.message-top>div {
     display: flex;
     flex-direction: column;
     align-items: center;
