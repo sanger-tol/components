@@ -215,13 +215,22 @@ test("getJsonEditorTheme function", () => {
 });
 
 test("removeEmptyMarkdown handles empty Markdown syntax and whitespace", () => {
+  // Remove empty bold and italic delimiters left by blank template values.
   expect(removeEmptyMarkdown("Species: ** ** and * *")).toBe("Species:  and");
+
+  // Remove an empty heading while preserving following non-empty content.
   expect(removeEmptyMarkdown("###   \n\n## Available species")).toBe("## Available species");
+
+  // Collapse excessive blank lines to a single paragraph break.
   expect(removeEmptyMarkdown("First paragraph\n\n\nSecond paragraph")).toBe(
     "First paragraph\n\nSecond paragraph",
   );
+
+  // Preserve meaningful Markdown and trim surrounding whitespace.
   expect(removeEmptyMarkdown("  ### Species *common name*  ")).toBe(
     "### Species *common name*",
   );
+
+  // Return an empty string when only empty Markdown syntax remains.
   expect(removeEmptyMarkdown("  ### ** **  ")).toBe("");
 });
