@@ -312,6 +312,8 @@ export interface IMultipleselectField extends IFormComponent {
   onExiting?: any;
   /** Groups options by the named property. */
   groupBy?: string;
+  /** Builds options from form records instead of static data. */
+  optionsFrom?: IFormOptionsFrom;
 }
 
 /** Configuration for a markdown field. */
@@ -376,4 +378,14 @@ export interface IToggleFormField extends IFormComponent {
   type: "toggle";
   /** The initial checked state of the toggle. */
   defaultChecked?: boolean;
+}
+
+/** Builds selection options from records in the current form data. */
+export interface IFormOptionsFrom {
+  /** Path from the form root to the source records. */
+  path: string[];
+  /** Record property containing the stable option value. */
+  valueField: string;
+  /** Record properties combined to produce the displayed label. */
+  labelFields: string[];
 }
