@@ -6,10 +6,12 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
-## tol-ui `6.8.0`
+## tol-ui `7.0.0`
 
-09-12-2026
+15-12-26
 
+- The ability to have Boards on any app
+- Genome Note Search list view (TOLP-10011) bug fixes
 - `subforms` component
 - `form drawer` component
 - `keyword` form component
@@ -22,6 +24,26 @@ SPDX-License-Identifier: MIT
 - Added new props to allow 'required' to be shown instead of `RequiredAsterisk`
 - Added 'read-only', 'required', 'recommended' tags to form fields
 - Fixed some styling issues with forms
+
+## tol-ui `6.8.2`
+
+10-12-26
+
+- Bug fix: Nav button text colour with incorrect override
+- Adding the option to pass a queryClient into SmartApp
+
+## tol-ui `6.8.1`
+
+09-12-26
+
+- Bundled the new SVG file
+
+## tol-ui `6.8.0`
+
+09-12-26
+
+- Added the AI Assistant UI - TOLP-10439
+- Updated table download code
 
 ## tol-ui `6.7.0`
 

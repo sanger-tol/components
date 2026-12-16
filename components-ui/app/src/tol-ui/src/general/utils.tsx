@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2023 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
+import type { CSSProperties } from "react";
 import { format } from "date-fns";
 import { customAlphabet } from "nanoid";
 import {
@@ -22,6 +23,37 @@ import type {
   TDataObjectListOrNull,
   IVideoDetails,
 } from "..";
+
+/**
+ * Creates inline mask styles for an SVG icon. The SVG URL, size, and colour are
+ * runtime values, so they cannot be represented by the shared static CSS class alone.
+ * @param svg - SVG asset URL used as the mask image.
+ * @param size - Icon size token or multiplier (for example `sm` or `2x`).
+ * @param colour - CSS colour expression; defaults to `currentColor`.
+ * @returns Styles for the masked SVG icon element.
+ */
+export function getSvgIconStyle(
+  svg: string,
+  size?: string,
+  colour?: string,
+): CSSProperties {
+  const svgSize = {
+    '2xs': '0.625em',
+    xs: '0.75em',
+    sm: '0.875em',
+    lg: '1.25em',
+    xl: '1.5em',
+    '2xl': '2em',
+  }[size ?? ''] ?? (/^[1-9]x$/.test(size ?? '') ? `${size?.slice(0, -1)}em` : '1em');
+
+  return {
+    width: svgSize,
+    height: svgSize,
+    backgroundColor: colour ?? 'currentColor',
+    maskImage: `url(${JSON.stringify(svg)})`,
+    WebkitMaskImage: `url(${JSON.stringify(svg)})`,
+  };
+}
 
 export function formatPath(name: string) {
   const path = name.toLowerCase();
@@ -619,4 +651,19 @@ export function getVideoDetails(url: string): IVideoDetails | undefined {
  */
 export function isVideo(url: string): boolean {
   return getVideoDetails(url) !== undefined;
+}
+
+/**
+ * Removes Markdown delimiters left empty after template values are substituted.
+ * Also removes empty headings, collapses excessive blank lines, and trims the result.
+ *
+ * @param content - Markdown content that may contain empty formatting or heading syntax.
+ * @returns Markdown content with empty syntax removed.
+ */
+export function removeEmptyMarkdown(content: string): string {
+  return content
+    .replace(/(\*\*|__|\*|_)\s*\1/g, "")
+    .replace(/^\s{0,3}#{1,6}\s*$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }

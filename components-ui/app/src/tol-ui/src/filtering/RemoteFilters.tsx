@@ -15,6 +15,7 @@ import {
   AttributeTitle,
   FILTER_INPUT_DELAY,
   ATTRIBUTE_NAME_AND_PROVENANCE_IN_FIELD_REGEX,
+  addFilterType,
 } from "..";
 
 export interface PRemoteFilters extends IRemoteTargetAndZone {
@@ -92,11 +93,10 @@ export function RemoteFilters(props: PRemoteFilters) {
             attribute;
           const attributeMeta =
             entityMeta?.flatAttributes?.[objectType]?.[baseAttribute];
-          const type =
-            attributeMeta?.cardinality < 50 &&
-              attributeMeta?.python_type === "str"
-              ? "multi"
-              : attributeMeta?.python_type;
+          const type = addFilterType(
+            attributeMeta?.python_type,
+            attributeMeta?.cardinality,
+          );
 
           return (
             <Col key={attribute} className={className}>

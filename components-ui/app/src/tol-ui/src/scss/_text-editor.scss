@@ -13,6 +13,15 @@
   flex: 1;
 }
 
+.tol-text-editor-wrapper {
+  width: 100%;
+  min-width: 0;
+}
+
+.tol-form-field-inline-controls .tol-text-editor-wrapper {
+  flex: 1;
+}
+
 .tol-text-editor {
   display: flex;
   flex-direction: column;

@@ -25,6 +25,8 @@ import { fab } from "@fortawesome/free-brands-svg-icons";
 // Add icons to the library
 library.add(fas, fab);
 
+export * from "./ai-assistant";
+export * from "./assets";
 export * from "./app";
 export * from "./attributes";
 export * from "./autodoc";
@@ -75,3 +77,7 @@ export const LOCAL_DS = new TsDataSource({
   dataspace: API_PATHS.DATASPACE
 });
 export const ACTIONS_DS = LOCAL_DS;
+export const AI_ASSISTANT_DS = new TsDataSource({
+  ...env.QUASAR_BASE,
+  apiDataPath: "/assistant",
+});

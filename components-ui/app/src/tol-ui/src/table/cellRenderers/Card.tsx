@@ -4,8 +4,9 @@ SPDX-FileCopyrightText: 2026 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import { COLOURS, Markdown, Tag } from "../..";
+import { COLOURS, Markdown, removeEmptyMarkdown, Tag } from "../..";
 import type { PCellDisplay } from "../..";
+
 
 export interface PCard extends PCellDisplay {
   /**
@@ -52,7 +53,7 @@ export function Card(props: PCard) {
     COLOURS.GREY
   );
 
-  const contents = <Markdown contents={content} />;
+  const contents = <Markdown contents={removeEmptyMarkdown(content)} />;
 
   if (!background) return contents;
 

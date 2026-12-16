@@ -425,6 +425,14 @@ span.tol-multiple-select-error-message {
   display: block;
 }
 
+// Span-rendered wrappers (e.g. MultipleSelect) must lay out like the div wrappers,
+// otherwise inline line boxes add extra space below the field
+span.rs-form-group,
+span.rs-form-group > span:not(.tol-form-field-inline-controls),
+span.tol-multiple-select-error-message {
+  display: block;
+}
+
 .tol-required {
   color: var(--tol-danger);
 }

@@ -35,15 +35,15 @@ export function RemoteComponentBase(props: PRemoteComponentBase) {
   } = props;
 
   const resolvedContents = errorMessage
-    ? <Placeholder errorMessage={errorMessage} height={height} />
+    ? <Placeholder errorMessage={errorMessage} height="100%" />
     : warningMessage
-      ? <Placeholder warningMessage={warningMessage} height={height} />
+      ? <Placeholder warningMessage={warningMessage} height="100%" />
       : isLoading
-        ? <Placeholder loader height={height} />
+        ? <Placeholder loader height="100%" />
         : noFieldsSelected
           ? <NotConfiguredPlaceholder />
           : noData
-            ? <Placeholder warningMessage={NO_DATA_FOUND_MESSAGE} height={height} />
+            ? <Placeholder warningMessage={NO_DATA_FOUND_MESSAGE} height="100%" />
             : contents;
 
   return cloneElement(children, {

@@ -35,6 +35,13 @@ export const BUTTONS: Record<string, PButton> = {
     tooltip: "Remove",
     position: "right",
   },
+  MINUS: {
+    outline: true,
+    type: "warning",
+    icon: "minus",
+    tooltip: "Minimize",
+    position: "right",
+  },
   CLOSE: {
     type: "error",
     icon: "xmark",

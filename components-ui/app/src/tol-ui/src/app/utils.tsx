@@ -9,6 +9,7 @@ import { Nav, NavDropdown } from "react-bootstrap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import {
+  PopUpMessage,
   TsDataSource,
   PRIVILEGE,
   TBoardPrivilege,
@@ -33,8 +34,85 @@ import {
   PARAM_CONVERTERS,
   PARAM_LOCAL_STORAGE_PREFIX,
   getValueFromLocalStoragePath,
+  getFieldByName,
 } from "..";
+import type { TDataObjectListOrNull } from "..";
 
+/**
+ * Clears the current authentication state when an API response reports an expired signature.
+ * @param error - The rejected API request error.
+ * @param setToken - Updates the in-memory authentication token.
+ * @param setUser - Updates the in-memory authenticated user.
+ * @returns `true` when the error indicates an expired signature; otherwise `false`.
+ */
+export function handleExpiredSignatureError(
+  error: any,
+  setToken: (token: string) => void,
+  setUser: (user: IUser | null) => void,
+): boolean {
+  const errors = error?.response?.data?.errors;
+  const hasExpiredSignature = Array.isArray(errors) && errors.some((apiError) =>
+    typeof apiError?.detail === "string" &&
+    apiError.detail.toLowerCase().includes("signature has expired"),
+  );
+
+  if (!hasExpiredSignature) return false;
+
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  setToken("");
+  setUser(null);
+  PopUpMessage({
+    type: "warning",
+    message: "Your session has expired. Please log in again.",
+  });
+  return true;
+}
+
+/**
+ * Creates the configured default data source for a web app, if one is set up.
+ * @param webAppDataSourceInstances - The fetched web app data source instances.
+ * @returns The default data source, or `undefined` if it is not configured.
+ */
+export function setUpDefaultDataspace(
+  webAppDataSourceInstances: TDataObjectListOrNull,
+): TsDataSource | undefined {
+  const defaultDataspace = webAppDataSourceInstances?.find((obj) =>
+    getFieldByName(obj, "default_data_source_instance") === true,
+  );
+  if (!defaultDataspace) return undefined;
+
+  const id = getFieldByName(
+    defaultDataspace,
+    "data_source_instance.id",
+  );
+  const details = getFieldByName(
+    defaultDataspace,
+    "data_source_instance.ui_api_details",
+  );
+
+  return details
+    ? new TsDataSource({ ...details, dataSourceInstanceId: id })
+    : undefined;
+}
+
+/**
+ * Creates the data sources allowed for a web app, falling back to all published sources.
+ * @param webAppDataSourceInstances - Web app and data source join rows.
+ * @param dataSource - Source used to fetch published data sources when no join rows are configured.
+ * @returns Configured or published data sources, or `undefined` if the fallback query returns null.
+ */
+export async function setUpAllowedDataspaces(
+  webAppDataSourceInstances: TDataObjectListOrNull,
+): Promise<TsDataSource[] | undefined> {
+  return webAppDataSourceInstances?.flatMap((join) => {
+    const id = getFieldByName(join, "data_source_instance.id");
+    const uiApiDetails = getFieldByName(join, "data_source_instance.ui_api_details");
+    return uiApiDetails
+      ? [new TsDataSource({ ...uiApiDetails, dataSourceInstanceId: id })]
+      : [];
+  });
+}
 
 export const assumeProduction = (): string => {
   console.warn("Error fetching environment. Assuming production.");
@@ -79,17 +157,21 @@ export function setupBoardScrollEffects(): () => void {
   const navbar = document.getElementById("tol-navbar");
   if (!navbar) return () => {};
 
+  const app = document.getElementById("tol-smart-app-background");
   const updateScrollStyles = () => {
     // Gradually darken the navbar as the page scrolls down.
-    navbar.style.setProperty("--tol-navbar-scroll", String(Math.min(window.scrollY / 100, 1)));
+    const scrollTop = (app?.scrollTop ?? 0) + window.scrollY;
+    navbar.style.setProperty("--tol-navbar-scroll", String(Math.min(scrollTop / 100, 1)));
   };
 
   updateScrollStyles();
   window.addEventListener("scroll", updateScrollStyles, { passive: true });
+  app?.addEventListener("scroll", updateScrollStyles, { passive: true });
 
   // Remove the listener when the page changes or the component unmounts.
   return () => {
     window.removeEventListener("scroll", updateScrollStyles);
+    app?.removeEventListener("scroll", updateScrollStyles);
   };
 }
 
@@ -340,8 +422,11 @@ export function mergeNavConfigs(
       ...baseConfig?.data,
       ...additionalConfig?.data,
     },
-    order: [...baseConfig?.order ?? [], ...additionalConfig?.order ?? []],
-    hideNavFor: [...(baseConfig?.hideNavFor ?? []), ...(additionalConfig?.hideNavFor ?? [])],
+    order: [...new Set([...baseConfig?.order ?? [], ...additionalConfig?.order ?? []])],
+    hideNavFor: [...new Set([
+      ...(baseConfig?.hideNavFor ?? []),
+      ...(additionalConfig?.hideNavFor ?? []),
+    ])],
   };
   return mergedConfig;
 }
@@ -350,8 +435,8 @@ export function mergeNavConfigs(
  * Builds a complete navigation configuration by merging the provided partial config
  * with the system defaults and then applying any additional defaulting/normalization.
  *
- * @param navigation - Optional, partial navigation configuration to merge with system defaults.
- * @param defaultNavigation - The default navigation configuration to merge with.
+ * @param navigation - The base navigation configuration to merge with the override.
+ * @param overrideNavigation - The navigation configuration that overrides the base configuration.
  * @param user - The current user object; used to determine page accessibility.
  * @param routePrefix - An optional prefix to prepend to all routes.
  * 
@@ -359,13 +444,13 @@ export function mergeNavConfigs(
  */
 export function mergeAndNormaliseNavConfig(
   navigation: TNavConfig | undefined,
-  defaultNavigation: TNavConfig,
+  overrideNavigation: TNavConfig | undefined,
   user: IUser | null,
   routePrefix: string = "",
   filterByAccess: boolean = true,
 ): TNavConfig {
   // Combine system nav config with incoming config
-  const combinedNavConfig = mergeNavConfigs(navigation, defaultNavigation);
+  const combinedNavConfig = mergeNavConfigs(navigation, overrideNavigation);
   return normaliseNavConfig(combinedNavConfig, user, routePrefix, filterByAccess);
 }
 
@@ -519,9 +604,7 @@ export function isPageAccessible(user: IUser | null, page: TPageOrDropdown): boo
 
   // If page requires specific roles, check user roles
   if (Array.isArray(page.access)) {
-    return page.access.some((requiredRole) =>
-      user.roles?.includes(requiredRole)
-    );
+    return hasRoles(user.roles, page.access);
   }
 
   // Default deny
@@ -580,8 +663,21 @@ export function userMeetsRoleRequirement(
   access: TPageAccess | undefined,
 ): boolean {
   if (access === PAGE_ACCESS.ROLE_REQUIRED) return (user?.roles?.length ?? 0) > 0;
-  if (Array.isArray(access)) return access.some((role) => user?.roles?.includes(role));
+  if (Array.isArray(access)) return hasRoles(user?.roles, access);
   return true;
+}
+
+/**
+ * Determines whether a role list contains any required role.
+ * @param roles - Roles assigned to the user.
+ * @param requiredRoles - Roles to find.
+ * @returns `true` if at least one required role is present; otherwise `false`.
+ */
+export function hasRoles(
+  roles: readonly string[] | null | undefined,
+  requiredRoles: readonly string[],
+): boolean {
+  return requiredRoles.some(requiredRole => roles?.includes(requiredRole) ?? false);
 }
 
 /**

@@ -5,6 +5,7 @@ SPDX-License-Identifier: MIT
 */
 
 import { useState, useEffect } from "react";
+import type { RefCallback } from "react";
 import { withRouter, RouteComponentProps, useHistory } from "react-router-dom";
 import {
   useAuth,
@@ -23,6 +24,8 @@ import {
 
 
 export interface PNavigation extends PSmartApp, RouteComponentProps {
+  /** Receives the navbar slot for the Naut launcher. */
+  assistantLauncherRef?: RefCallback<HTMLDivElement>;
   /**
   * The main navigation configuration.
   */
@@ -105,6 +108,7 @@ function Navigation(props: PNavigation) {
 
   return (
     <NavBar
+      assistantLauncherRef={props.assistantLauncherRef}
       brand={brand}
       environment={environment}
       navbarOffset={navbarOffset}

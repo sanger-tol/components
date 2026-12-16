@@ -5,6 +5,10 @@
  */
 
 .tol-object-detail {
+  background-color: var(--tol-bg);
+  border-radius: var(--tol-border-radius);
+  padding: var(--tol-spacing-sm);
+
   &--columns {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

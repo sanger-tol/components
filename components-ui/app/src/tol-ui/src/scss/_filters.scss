@@ -9,6 +9,9 @@
 }
 
 .tol-table {
+  .rs-table-row {
+    background-color: var(--tol-bg);
+  }
 
   // Dealing with dropdown overflow issue
   .rs-table-cell-content,
@@ -353,7 +356,7 @@
     max-height: 5rem;
   }
 
-  .tol-read-only-filter > * {
+  .tol-read-only-filter>* {
     display: inline;
   }
 }

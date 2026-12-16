@@ -21,11 +21,11 @@ from tol.api_base.misc import default_ctx_getter
 from tol.board import board_blueprint
 from tol.core import (
     DataSource,
+    DataSourceUtils,
     OperableDataSource,
     core_data_object
 )
 from tol.core.operator import Inserter
-from tol.sources.portal import portal
 from tol.sql import Model, create_sql_datasource
 from tol.sql.auth import db_auth_blueprint
 from tol.sql.pipeline_step import create_pipeline_step_models
@@ -154,7 +154,7 @@ def application():
     core_data_object(playwright_ds)
 
     # Portal
-    portal_ds = portal()
+    portal_ds = DataSourceUtils.get_datasource('tol_production')
 
     # Combined data endpoints
     blueprint_data = data_blueprint(
