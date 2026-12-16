@@ -20,6 +20,7 @@ import {
   normaliseNumber,
   getJsonEditorTheme,
   deepestEqual,
+  removeEmptyMarkdown,
 } from "../../tol-ui/src";
 
 
@@ -211,4 +212,16 @@ test("getJsonEditorTheme function", () => {
   // Test light mode
   window.matchMedia = vi.fn().mockImplementation(() => mockMatchMedia(false));
   expect(getJsonEditorTheme()).toEqual([expect.objectContaining({})]);
+});
+
+test("removeEmptyMarkdown handles empty Markdown syntax and whitespace", () => {
+  expect(removeEmptyMarkdown("Species: ** ** and * *")).toBe("Species:  and");
+  expect(removeEmptyMarkdown("###   \n\n## Available species")).toBe("## Available species");
+  expect(removeEmptyMarkdown("First paragraph\n\n\nSecond paragraph")).toBe(
+    "First paragraph\n\nSecond paragraph",
+  );
+  expect(removeEmptyMarkdown("  ### Species *common name*  ")).toBe(
+    "### Species *common name*",
+  );
+  expect(removeEmptyMarkdown("  ### ** **  ")).toBe("");
 });

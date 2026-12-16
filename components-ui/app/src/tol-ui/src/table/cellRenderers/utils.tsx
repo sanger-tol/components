@@ -18,15 +18,6 @@ import {
   TDataObjectOrNull,
 } from "../..";
 
-/** Removes Markdown delimiters left empty after template values are substituted. */
-export function removeEmptyMarkdown(content: string): string {
-  return content
-    .replace(/(\*\*|__|\*|_)\s*\1/g, "")
-    .replace(/^\s{0,3}#{1,6}\s*$/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
 export function processConditionToBoolean(
   conditionObj: IFilter,
   dataObject: TDataObjectOrNull,

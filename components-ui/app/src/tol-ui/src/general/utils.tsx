@@ -652,3 +652,18 @@ export function getVideoDetails(url: string): IVideoDetails | undefined {
 export function isVideo(url: string): boolean {
   return getVideoDetails(url) !== undefined;
 }
+
+/**
+ * Removes Markdown delimiters left empty after template values are substituted.
+ * Also removes empty headings, collapses excessive blank lines, and trims the result.
+ *
+ * @param content - Markdown content that may contain empty formatting or heading syntax.
+ * @returns Markdown content with empty syntax removed.
+ */
+export function removeEmptyMarkdown(content: string): string {
+  return content
+    .replace(/(\*\*|__|\*|_)\s*\1/g, "")
+    .replace(/^\s{0,3}#{1,6}\s*$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
