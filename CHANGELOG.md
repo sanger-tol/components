@@ -6,6 +6,12 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `7.0.1`
+
+17-12-26
+
+- Minor bug fix for editable statuses
+
 ## tol-ui `7.0.0`
 
 15-12-26
