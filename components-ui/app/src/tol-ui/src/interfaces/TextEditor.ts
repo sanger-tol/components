@@ -56,3 +56,17 @@ export interface ITextEditorButtons {
    */
   editorState: TMenuBarState;
 }
+
+/** Options for configuring the Tiptap editor instance. */
+export interface IEditorOptions {
+  /** Minimum editor height in pixels. Defaults to 120. */
+  minHeight?: number;
+  /** Maximum editor height in pixels. Defaults to 600. */
+  maxHeight?: number;
+  /** Initial height in pixels when height is not provided. Defaults to minHeight. */
+  startHeight?: number;
+  /** Whether to show the pointer and keyboard resize handle. Defaults to true. */
+  resizable?: boolean;
+  /** Whether to display the live word count below the editor. */
+  showWordCount?: boolean;
+}

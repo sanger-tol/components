@@ -12,6 +12,18 @@ SPDX-License-Identifier: MIT
 
 - The ability to have Boards on any app
 - Genome Note Search list view (TOLP-10011) bug fixes
+- `subforms` component
+- `form drawer` component
+- `keyword` form component
+- `number input` form component
+- Split form files into more manageable components
+- Added config to show a side nav on forms
+- Created a form side nav that shows the status of the current form a user is filling in
+- Allow nested objects in a json schema to be rendered in a form
+- Allow arrays of nested objects in a json schema to be rendered in a form
+- Added new props to allow 'required' to be shown instead of `RequiredAsterisk`
+- Added 'read-only', 'required', 'recommended' tags to form fields
+- Fixed some styling issues with forms
 
 ## tol-ui `6.8.2`
 

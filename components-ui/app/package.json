@@ -5,7 +5,7 @@
   "proxy": "http://components-api:80",
   "dependencies": {
     "@assistant-ui/react": "0.15.38",
-    "@tol/tol-ui": "6.4.0",
+    "@tol/tol-ui": "6.6.0",
     "@capacitor/browser": "^8.0.4",
     "@capacitor-community/sqlite": "^8.1.0",
     "@capacitor/core": "^8.4.0",

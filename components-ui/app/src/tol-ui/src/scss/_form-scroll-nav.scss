@@ -17,15 +17,15 @@
 
   .tol-form-layout__footer {
     grid-column: 2;
-    padding: 0 10px;
+    padding: 0 var(--tol-spacing-sm);
   }
 
   .tol-form-layout__header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
-    padding-bottom: 10px;
+    gap: var(--tol-spacing-sm);
+    padding-bottom: var(--tol-spacing-sm);
 
     .tol-form-layout__header-inner {
       display: flex;
@@ -51,7 +51,7 @@
     display: flex;
     flex: 1;
     min-width: 0;
-    gap: 10px;
+    gap: var(--tol-spacing-sm);
   }
 
   .tol-form-layout__scroll-container {
@@ -59,15 +59,15 @@
     min-height: calc(82vh - 200px);
     max-height: calc(82vh - 200px);
     overflow: auto;
-    border: 3px solid var(--tol-grey-subtle);
+    border: var(--tol-border-width) solid var(--tol-grey-subtle);
     border-radius: var(--tol-border-radius-sm);
   }
 
   .tol-form-layout__form {
-    padding: 10px;
+    padding: var(--tol-spacing-sm);
 
     .form-wrapper {
-      padding: 0.5em 1em !important;
+      padding: var(--tol-spacing-xs) var(--tol-spacing-sm) !important;
     }
   }
 }
@@ -120,7 +120,7 @@
     flex-shrink: 0;
     justify-content: space-between;
     align-items: center;
-    margin-top: 2px;
+    margin-top: var(--tol-spacing-xs);
 
     .tol-form-side-nav__button {
       flex-shrink: 0;
@@ -146,8 +146,8 @@
   .tol-form-side-nav__content-wrapper {
     flex: 1;
     min-height: 0;
-    margin-top: 8px;
-    margin-left: 15px;
+    margin-top: var(--tol-spacing-xs);
+    margin-left: var(--tol-spacing-sm);
     overflow: hidden;
     opacity: 0;
     visibility: hidden;
@@ -177,8 +177,8 @@
   .tol-form-sidenav-toggle-all {
     display: block;
     flex-shrink: 0;
-    margin: 0 0 8px auto;
-    padding: 2px 0;
+    margin: 0 0 var(--tol-spacing-sm) auto;
+    padding: var(--tol-spacing-xs) 0;
     border: 0;
     background: transparent;
     color: var(--tol-primary);
@@ -199,8 +199,8 @@
     display: flex;
     flex-shrink: 0;
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 10px;
+    gap: var(--tol-spacing-xs);
+    margin-bottom: var(--tol-spacing-sm);
     color: var(--tol-text-subtle);
     font-size: 0.8em;
 
@@ -212,11 +212,11 @@
   }
 
   .tol-form-sidenav-group {
-    margin-bottom: 12px;
+    margin-bottom: var(--tol-spacing-sm);
   }
 
   .tol-form-sidenav-group-header {
-    padding: 4px 0;
+    padding: var(--tol-spacing-xs) 0;
     cursor: pointer;
     font-weight: 600;
 
@@ -230,7 +230,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 6px;
+    gap: var(--tol-spacing-xs);
   }
 
   .tol-form-sidenav-label {
@@ -252,7 +252,7 @@
     max-width: 50%;
     text-align: right;
     align-items: center;
-    gap: 4px;
+    gap: var(--tol-spacing-xs);
     color: var(--tol-text-subtle);
     font-size: 0.75em;
     font-weight: normal;
@@ -315,7 +315,7 @@
 
   .tol-form-sidenav-field {
     padding: 2px 0;
-    padding-left: 8px;
+    padding-left: var(--tol-spacing-sm);
     cursor: pointer;
     color: var(--tol-grey-strong);
 

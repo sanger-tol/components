@@ -16,6 +16,7 @@ export type TFieldNavStatus =
   | "recommended"
   | "none";
 
+/** The resolved configuration for form scroll navigation. */
 export type TResolvedFormScrollNavConfig = NonNullable<
   ReturnType<typeof resolveScrollNavConfig>
 >;

@@ -25,20 +25,11 @@ import {
   MIN_HEIGHT,
   MAX_HEIGHT,
 } from "..";
-import type { TTextEditorButtons, TTextEditorCustomButton } from "..";
-
-export interface IEditorOptions {
-  /** Minimum editor height in pixels. Defaults to 120. */
-  minHeight?: number;
-  /** Maximum editor height in pixels. Defaults to 600. */
-  maxHeight?: number;
-  /** Initial height in pixels when height is not provided. Defaults to minHeight. */
-  startHeight?: number;
-  /** Whether to show the pointer and keyboard resize handle. Defaults to true. */
-  resizable?: boolean;
-  /** Whether to display the live word count below the editor. */
-  showWordCount?: boolean;
-}
+import type {
+  IEditorOptions,
+  TTextEditorButtons,
+  TTextEditorCustomButton,
+} from "..";
 
 export interface PTextEditor {
   /**
@@ -250,22 +241,22 @@ export function TextEditor(props: PTextEditor) {
   // Sync external value changes (e.g. initial data loaded after mount) into the editor
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-
+    
     const nextValue = value ?? "";
-
+    
     if (nextValue === "" && editor.isEmpty) return;
-
+    
     const currentValue =
-      returnValueType === "json"
-        ? JSON.stringify(editor.getJSON())
-        : returnValueType === "text"
-          ? editor.getText()
-          : editor.getHTML();
-
+    returnValueType === "json"
+    ? JSON.stringify(editor.getJSON())
+    : returnValueType === "text"
+    ? editor.getText()
+    : editor.getHTML();
+    
     if (nextValue === currentValue) return;
-
+    
     let content: Content = nextValue;
-
+    
     if (returnValueType === "json") {
       try {
         const parsed = JSON.parse(nextValue);
@@ -273,8 +264,9 @@ export function TextEditor(props: PTextEditor) {
         if (parsed && typeof parsed === "object") {
           content = parsed;
         }
-      } catch {
-        // Plain strings are rendered as text content.
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        // Non-JSON strings are rendered as text content.
       }
     }
 

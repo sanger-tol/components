@@ -249,7 +249,7 @@
     display: inline-flex;
     width: 12rem;
     box-sizing: border-box;
-    padding-right: 10px;
+    padding-right: var(--tol-spacing-sm);
     text-overflow: ellipsis;
     overflow: hidden;
   }
@@ -282,7 +282,7 @@
     display: flex;
     flex-basis: 100%;
     align-items: center;
-    gap: 4px;
+    gap: var(--tol-spacing-xs);
     margin-top: 2px;
     font-size: 12px;
     color: var(--tol-text-subtle);
@@ -293,7 +293,7 @@
     display: flex;
     flex-basis: 100%;
     align-items: center;
-    gap: 4px;
+    gap: var(--tol-spacing-xs);
     margin-top: 2px;
     font-size: 12px;
     color: var(--tol-text-subtle);
@@ -349,7 +349,7 @@
 
 .tol-form-markdown-read-only-placeholder {
   min-height: 120px;
-  padding: 0.75rem 1rem;
+  padding: var(--tol-spacing-sm) var(--tol-spacing-md);
   border: var(--tol-border-grey);
   border-radius: var(--tol-border-radius);
   color: var(--tol-text-subtle);
@@ -389,7 +389,7 @@
 .tol-multiple-form-input {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--tol-spacing-sm);
   width: 100%;
   min-width: 0;
 
@@ -414,7 +414,15 @@
 }
 
 .tol-multiple-select-error-message .rs-form-error-message {
-  margin-top: 11px;
+  margin-top: var(--tol-spacing-sm);
+}
+
+// Span-rendered wrappers (e.g. MultipleSelect) must lay out like the div wrappers,
+// otherwise inline line boxes add extra space below the field
+span.rs-form-group,
+span.rs-form-group > span:not(.tol-form-field-inline-controls),
+span.tol-multiple-select-error-message {
+  display: block;
 }
 
 // Span-rendered wrappers (e.g. MultipleSelect) must lay out like the div wrappers,
@@ -430,7 +438,7 @@ span.tol-multiple-select-error-message {
 }
 
 .tol-profile-form {
-  padding: 1rem;
+  padding: var(--tol-spacing-md);
 }
 
 // Error message styling
@@ -441,5 +449,5 @@ span.tol-multiple-select-error-message {
 .tol-autocomplete-loader {
   @extend .tol-mt-md;
   text-align: center;
-  margin-top: 10px;
+  margin-top: var(--tol-spacing-sm);
 }
