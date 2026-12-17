@@ -52,7 +52,7 @@ export function DataPoint(props: PDataPoint) {
   // TODO FUTURE: Allow for string and date updates via permissions
   const canEdit = (
     meta.actsAs === "status" ||
-    meta.actsAs === "relationshipIdentifier",
+    meta.actsAs === "relationshipIdentifier" ||
     meta.actsAs === "editable"
   );
 
