@@ -6,6 +6,14 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
+## tol-ui `7.0.2`
+
+21-12-26
+
+- Logout handles Keycloak session as well as local token
+- Login returns is_token as well (contains information about a user), which is
+  needed to handle logout
+
 ## tol-ui `7.0.1`
 
 17-12-26

@@ -9,14 +9,10 @@ import type { RefCallback } from "react";
 import { withRouter, RouteComponentProps, useHistory } from "react-router-dom";
 import {
   useAuth,
-  setReturnUrlFromLocalStorage,
-  getTokenFromLocalStorage,
-  setTokenToLocalStorage,
-  setUserToLocalStorage,
+  useLogout,
   PSmartApp,
   fetchEnvironment,
   TNavConfig,
-  API_PATHS,
   IMobileOptions,
   NavBar,
   setupBoardScrollEffects
@@ -60,7 +56,8 @@ function Navigation(props: PNavigation) {
   const [environment, setEnvironment] = useState("");
   const [navbarOffset, setNavbarOffset] = useState<number>(0);
 
-  const { setToken, user, setUser } = useAuth();
+  const { user } = useAuth();
+  const onLogout = useLogout();
 
   useEffect(() => {
     fetchEnvironment().then((fetchedEnvironment: string) => {
@@ -79,25 +76,6 @@ function Navigation(props: PNavigation) {
   useEffect(() => {
     return setupBoardScrollEffects();
   }, [history.location.pathname]);
-
-  const revokeOicd = (token: string) => {
-    fetch(API_PATHS.API_PATH + "/auth/logout", {
-      body: JSON.stringify({ token: token }),
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    });
-  };
-
-  const onLogout = () => {
-    setReturnUrlFromLocalStorage(window.location.pathname);
-    const token = getTokenFromLocalStorage();
-    if (token) revokeOicd(token);
-    setTokenToLocalStorage("");
-    setUserToLocalStorage(null);
-    setToken("");
-    setUser(null);
-    history.push("/");
-  };
 
   // Hides the navigation bar for specific pages if specified in the navigation configuration.
   const currentPath = history.location.pathname;

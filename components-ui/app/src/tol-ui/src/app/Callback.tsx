@@ -37,6 +37,11 @@ export function Callback(props: PSmartApp) {
       };
       getToken(stateToken).then((res: any) => {
         const token = res.data.access_token;
+        if (res.data.id_token) {
+          localStorage.setItem("id_token", res.data.id_token);
+        } else {
+          localStorage.removeItem("id_token");
+        }
         setTokenToLocalStorage(token);
         setToken(token);
         getProfile(token)
