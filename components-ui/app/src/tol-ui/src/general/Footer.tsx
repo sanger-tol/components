@@ -24,17 +24,22 @@ export interface PFooter {
    * Replaces the default footer content when provided.
    */
   element?: ReactNode;
+  /**
+   * Additional class name(s) to apply to the footer element.
+   */
+  className?: string;
 }
 
 export function Footer(props: PFooter) {
   const {
     visible = true,
-    element
+    element,
+    className
   } = props;
 
   if (visible) {
     return (
-      <footer className="tol-footer">
+      <footer className={`tol-footer ${className ?? ""}`}>
         {element ? element :
           <Container className="tol-footer-default">
             <Row sm={1} md={2}>
