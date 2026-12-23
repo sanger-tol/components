@@ -88,6 +88,8 @@ export interface PSmartApp {
    * A navigation configuration.
    */
   navigation?: TNavConfig;
+  /** Fetch navigation and dataspace configuration for the web app. Defaults to true. */
+  fetchNavigation?: boolean;
   /**
    * A profile navigation configuration.
    */
@@ -150,7 +152,8 @@ export function SmartApp(props: PSmartApp) {
     footer,
     profileFormConfigs,
     profileLogoutButton,
-    queryClient
+    queryClient,
+    fetchNavigation = true,
   } = props;
 
   const [token, setToken] = useState(getTokenFromLocalStorage);
@@ -183,11 +186,20 @@ export function SmartApp(props: PSmartApp) {
   }, []);
 
   useEffect(() => {
+    if (!fetchNavigation) {
+      setGlobalLoading(false);
+      return;
+    }
+
     // If no id provided, skip fetching and just use local config
     if (!id) {
       setTimeout(() => setGlobalLoading(false), 100);
       throw Error("No web app ID provided");
     }
+
+    let active = true;
+    let loadingTimeout: ReturnType<typeof setTimeout> | undefined;
+    setGlobalLoading(true);
 
     configDataSource
       .getListPage({
@@ -206,6 +218,7 @@ export function SmartApp(props: PSmartApp) {
         ],
       })
       .then(async (objs: TDataObjectListOrNull) => {
+        if (!active) return;
         if (!objs) throw Error(`No configuration found for web app with id: ${id}`);
         setFetchedNavigation(
           getFieldByName(objs[0], `${WEB_APP}.navigation`)
@@ -216,11 +229,11 @@ export function SmartApp(props: PSmartApp) {
         setDefaultDataspace(
           setUpDefaultDataspace(objs)
         );
-        setAllowedDataspaces(
-          await setUpAllowedDataspaces(objs)
-        );
+        const allowed = await setUpAllowedDataspaces(objs);
+        if (active) setAllowedDataspaces(allowed);
       })
       .catch((error) => {
+        if (!active) return;
         console.error(error);
         const sessionExpired = handleExpiredSignatureError(error, setToken, setUser);
         if (!sessionExpired) {
@@ -232,34 +245,40 @@ export function SmartApp(props: PSmartApp) {
         }
       })
       .finally(() => {
+        if (!active) return;
         // Small delay as loading screen can feel abrupt if it disappears immediately
-        setTimeout(() => setGlobalLoading(false), 300);
+        loadingTimeout = setTimeout(() => setGlobalLoading(false), 300);
       });
-  }, [configDataSource, id]);
+
+    return () => {
+      active = false;
+      clearTimeout(loadingTimeout);
+    };
+  }, [configDataSource, id, fetchNavigation]);
 
   const navigation = mergeAndNormaliseNavConfig(
     baseNavigation,
-    fetchedNavigation,
+    fetchNavigation ? fetchedNavigation : undefined,
     user,
     routePrefix,
   );
   const profileNavigation = mergeAndNormaliseNavConfig(
     baseProfileNavigation,
-    fetchedProfileNavigation,
+    fetchNavigation ? fetchedProfileNavigation : undefined,
     user,
     routePrefix,
   );
 
   const routeNavigation = mergeAndNormaliseNavConfig(
     baseNavigation,
-    fetchedNavigation,
+    fetchNavigation ? fetchedNavigation : undefined,
     user,
     routePrefix,
     false,
   );
   const routeProfileNavigation = mergeAndNormaliseNavConfig(
     baseProfileNavigation,
-    fetchedProfileNavigation,
+    fetchNavigation ? fetchedProfileNavigation : undefined,
     user,
     routePrefix,
     false,
@@ -315,8 +334,8 @@ export function SmartApp(props: PSmartApp) {
     <AppContextProvider
       id={id}
       navConfig={navigation}
-      defaultDataspace={defaultDataspace}
-      allowedDataspaces={allowedDataspaces}
+      defaultDataspace={fetchNavigation ? defaultDataspace : undefined}
+      allowedDataspaces={fetchNavigation ? allowedDataspaces : undefined}
     >
       <Router>
         <AppBackground navigation={mergedNavigation}>
