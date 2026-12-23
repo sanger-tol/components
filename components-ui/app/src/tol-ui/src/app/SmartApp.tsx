@@ -59,6 +59,7 @@ import {
   DATA_SOURCE_INSTANCE,
   getFieldByName,
   handleExpiredSignatureError,
+  AppBackground,
 } from "..";
 
 export interface PSmartApp {
@@ -171,8 +172,8 @@ export function SmartApp(props: PSmartApp) {
     getSystemDefaultNavConfig(),
   );
   const baseProfileNavigation = mergeNavConfigs(
-    props.profileNavigation,
     getProfileDefaultNavConfig(),
+    props.profileNavigation,
   );
 
   useEffect(() => {
@@ -317,23 +318,23 @@ export function SmartApp(props: PSmartApp) {
       defaultDataspace={defaultDataspace}
       allowedDataspaces={allowedDataspaces}
     >
-      <div id="tol-smart-app-background">
-        <QueryClientProvider client={queryClientToUse}>
-          <AuthProvider
-            value={{
-              token,
-              setToken,
-              user,
-              setUser,
-            }}
-          >
-            <GlobalLoadingProvider
+      <Router>
+        <AppBackground navigation={mergedNavigation}>
+          <QueryClientProvider client={queryClientToUse}>
+            <AuthProvider
               value={{
-                globalLoading,
-                setGlobalLoading,
+                token,
+                setToken,
+                user,
+                setUser,
               }}
             >
-              <Router>
+              <GlobalLoadingProvider
+                value={{
+                  globalLoading,
+                  setGlobalLoading,
+                }}
+              >
                 <Navigation {...navProps} assistantLauncherRef={setAssistantLauncherHost} />
                 <div className="tol-smart-app">
                   <div className="tol-smart-app-content">
@@ -362,11 +363,11 @@ export function SmartApp(props: PSmartApp) {
                 </div>
                 <Footer {...footer} />
                 <AiAssistant key={assistantSessionKey} sessionKey={assistantSessionKey} adapter={props.assistantAdapter} launcherHost={assistantLauncherHost} />
-              </Router>
-            </GlobalLoadingProvider>
-          </AuthProvider>
-        </QueryClientProvider>
-      </div>
+              </GlobalLoadingProvider>
+            </AuthProvider>
+          </QueryClientProvider>
+        </AppBackground>
+      </Router>
     </AppContextProvider>
   );
 }

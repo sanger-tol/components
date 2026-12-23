@@ -4,8 +4,9 @@ SPDX-FileCopyrightText: 2026 Genome Research Ltd.
 SPDX-License-Identifier: MIT
 */
 
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import { Nav, NavDropdown } from "react-bootstrap";
+import { matchPath, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -728,3 +729,35 @@ export function collectRoutes(
     return routes;
   });
 };
+
+export function getPageBackground(navigation: TNavConfig, pathname: string): string | undefined {
+  const findPage = (config: TNavConfig): TPageOrDropdown | undefined => {
+    for (const item of Object.values(config.data)) {
+      if (isRoute(item.path) && matchPath(pathname, { path: item.path.route, exact: true })) {
+        return item;
+      }
+      if (isDropdown(item)) {
+        const page = findPage(item.pages);
+        if (page) return page;
+      }
+    }
+    return undefined;
+  };
+
+  return findPage(navigation)?.background;
+}
+
+export function AppBackground({ navigation, children }: { navigation: TNavConfig; children: ReactNode }) {
+  const { pathname } = useLocation();
+  const background = getPageBackground(navigation, pathname);
+
+  return (
+    <div
+      id="tol-smart-app-background"
+      className={background ? "tol-smart-app-has-background" : undefined}
+      style={background ? { "--tol-app-background-image": `url(${JSON.stringify(background)})` } as CSSProperties : undefined}
+    >
+      {children}
+    </div>
+  );
+}

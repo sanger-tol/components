@@ -16,6 +16,24 @@
   flex-direction: column;
 }
 
+#tol-smart-app-background.tol-smart-app-has-background {
+  position: relative;
+  isolation: isolate;
+}
+
+#tol-smart-app-background.tol-smart-app-has-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--tol-app-background-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: var(--tol-app-background-opacity, 1);
+}
+
 #tol-smart-app-background:has(.tol-widget) {
   background-color: var(--tol-bg-dark);
 }

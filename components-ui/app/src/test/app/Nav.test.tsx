@@ -14,6 +14,7 @@ import {
   generateRoutePath,
   resolveTemplateValues,
   getSystemDefaultNavConfig,
+  getPageBackground,
 } from "../../tol-ui/src";
 import {
   mockAdminUser,
@@ -30,6 +31,44 @@ import { findDropdownByTitle, findLinkByText } from "./utils";
 
 
 const navConfigWithDefaults: TNavConfig = mergeAndNormaliseNavConfig(navInputConfigMock, getSystemDefaultNavConfig(true), null);
+
+describe("page backgrounds", () => {
+  const navigation: TNavConfig = {
+    data: {
+      Home: { access: "public", path: { route: "/" }, background: "/home.webp" },
+      Group: {
+        access: "public",
+        pages: {
+          data: {
+            Detail: { access: "public", path: { route: "/record/:id" }, background: "/detail.webp" },
+            Plain: { access: "public", path: { route: "/plain" } },
+          },
+          order: [],
+        },
+      },
+      Duplicate: { access: "public", path: { route: "/plain" }, background: "/other.webp" },
+    },
+    order: [],
+  };
+
+  test("matches exact routes, including hidden nested parameterized pages", () => {
+    expect(getPageBackground(navigation, "/")).toBe("/home.webp");
+    expect(getPageBackground(navigation, "/record/123")).toBe("/detail.webp");
+    expect(getPageBackground(navigation, "/record/123/extra")).toBeUndefined();
+    expect(getPageBackground(navigation, "/plain")).toBeUndefined();
+  });
+
+  test("retains backgrounds on generated routes after normalization", () => {
+    const config = normaliseNavConfig({
+      data: {
+        "My Page": { access: "public", path: { pageElementReference: "page" }, background: "/page.webp" },
+      },
+      order: [],
+    }, null, "app");
+
+    expect(getPageBackground(config, "/app/my-page")).toBe("/page.webp");
+  });
+});
 
 describe("getSystemDefaultNavConfig function", () => {
   test("Incoming navigation overrides defaults without duplicating order entries", () => {

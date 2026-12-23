@@ -48,6 +48,8 @@ export interface IPage {
   path?: TPagePath;
   /** Optional icon, such as a Font Awesome class name. */
   icon?: string;
+  /** Optional background image URL for this page. */
+  background?: string;
 }
 
 /** A dropdown containing a collection of pages. */

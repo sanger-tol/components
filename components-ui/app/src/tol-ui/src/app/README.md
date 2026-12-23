@@ -12,6 +12,8 @@ An `item` is either:
 - a page (leaf) with `path` (internal route or external link)
 - a dropdown with `pages` (another `TNavConfig`)
 
+Pages may also specify `background`, an image URL used for that route. Pages without one retain the default background.
+
 Key rule: `order` is the source of truth for nav visibility (items not in `order` don’t render in the nav).
 
 ### Access
@@ -52,6 +54,7 @@ const EXAMPLE: TNavConfig = {
               pageElementReference: "elementOne",
               route: "/page-example",
             },
+            background: "/images/page-background.webp",
           },
         },
         order: ["Page Example 2"],
